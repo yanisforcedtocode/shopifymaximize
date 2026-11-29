@@ -1,0 +1,40 @@
+{%- liquid
+  assign mode = settings.login_to_view_price
+  assign can_view = true
+
+  if mode != 'none'
+    assign can_view = false
+
+    if mode == 'logged_in'
+      if customer != blank
+        assign can_view = true
+      endif
+    elsif mode == 'b2b'
+      if customer != blank and customer.b2b?
+        assign can_view = true
+      endif
+    endif
+
+    if can_view and settings.login_to_view_price_customer_tags != blank
+      assign can_view = false
+      assign tag_list = settings.login_to_view_price_customer_tags | split: ','
+      for tag_item in tag_list
+        assign str_tag_item = tag_item | strip | downcase
+        if str_tag_item == blank
+          continue
+        endif
+        for customer_tag in customer.tags
+          assign str_customer_tag = customer_tag | downcase
+          if str_customer_tag == str_tag_item
+            assign can_view = true
+            break
+          endif
+        endfor
+        if can_view
+          break
+        endif
+      endfor
+    endif
+  endif
+-%}
+{{- can_view -}}

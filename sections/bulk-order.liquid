@@ -1,0 +1,814 @@
+{%- liquid
+  case section.settings.image_ratio
+    when 'square'
+      assign bulk_img_ratio = '1'
+    when 'auto'
+      assign bulk_img_ratio = 'auto'
+    else
+      assign bulk_img_ratio = section.settings.image_ratio
+  endcase
+-%}
+
+{%- style -%}
+  .section--{{ section.id }} {
+    padding-top: calc({{ section.settings.padding_top }}px * var(--mobile-padding-ratio));
+    padding-bottom: calc({{ section.settings.padding_bottom }}px * var(--mobile-padding-ratio));
+    --bulk-order-image-ratio: {{ bulk_img_ratio }};
+  }
+  .maximize-theme:not(.dark) .section--{{ section.id }} {
+    {%- if section.settings.price_light.alpha != 0 and section.settings.price_light != blank -%}
+    --color-price: {{ section.settings.price_light.red }} {{ section.settings.price_light.green }} {{ section.settings.price_light.blue }} / {{ section.settings.price_light.alpha }};
+    {%- endif -%}
+    {%- if section.settings.sale_price_light.alpha != 0 and section.settings.sale_price_light != blank -%}
+    --color-sale-price: {{ section.settings.sale_price_light.red }} {{ section.settings.sale_price_light.green }} {{ section.settings.sale_price_light.blue }} / {{ section.settings.sale_price_light.alpha }};
+    {%- endif -%}
+  }
+  @media screen and (min-width: 768px) {
+    .section--{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+  .dark .section--{{ section.id }} {
+    {%- if section.settings.price_dark.alpha != 0 and section.settings.price_dark != blank -%}
+    --color-price: {{ section.settings.price_dark.red }} {{ section.settings.price_dark.green }} {{ section.settings.price_dark.blue }} / {{ section.settings.price_dark.alpha }};
+    {%- endif -%}
+    {%- if section.settings.sale_price_dark.alpha != 0 and section.settings.sale_price_dark != blank -%}
+    --color-sale-price: {{ section.settings.sale_price_dark.red }} {{ section.settings.sale_price_dark.green }} {{ section.settings.sale_price_dark.blue }} / {{ section.settings.sale_price_dark.alpha }};
+    {%- endif -%}
+  }
+{%- endstyle -%}
+
+{{ 'bulk-order.css' | asset_url | stylesheet_tag }}
+
+{%- if section.settings.show_section_divider -%}{% render 'section-divider' %}{%- endif -%}
+
+{%- if settings.currency_code_enable -%}
+  {%- assign money_format = shop.money_with_currency_format | strip_html -%}
+{%- else -%}
+  {%- assign money_format = shop.money_format | strip_html -%}
+{%- endif -%}
+
+<div
+  class="section--{{ section.id }} bulk-order rounded-corners-container {{ section.settings.section_width }} color-{{ section.settings.color_scheme_light }} dark-color-{{ section.settings.color_scheme_dark }}"
+  x-data="xBulkOrder('{{ money_format | escape }}')"
+  data-section-id="{{ section.id }}"
+  {{ section.shopify_attributes }}
+>
+  <script type="application/json" data-bulk-order-strings>
+    {
+      "sold_out": "{{ 'bulk_order.stock.sold_out' | t }}",
+      "in_stock": "{{ 'bulk_order.stock.in_stock' | t }}",
+      "add_to_cart_failed": "{{ 'bulk_order.errors.add_to_cart_failed' | t }}",
+      "no_results": {{ 'bulk_order.no_results' | t: terms: '__QUERY__' | json }},
+      "searching": "{{ 'bulk_order.searching' | t }}",
+      "results_found": {{ 'bulk_order.results_found' | t: count: '[[COUNT]]' | json }},
+      "quantity_label": "{{ 'bulk_order.quantity_label' | t }}",
+      "remove_item": "{{ 'bulk_order.remove_item' | t }}",
+      "preorder_key": "{{ 'general.preorder.name' | t }}",
+      "preorder_message": "{{ settings.message_preorder_cart | default: 'general.preorder.message_preorder' }}"
+    }
+  </script>
+
+  {%- comment -%} Hidden-price message: rendered once server-side (customer is fixed per request). Guest -> login label (with [text] parsed to a login link); logged-in-but-unqualified -> restricted richtext. Read into JS and injected per-row via x-html. {%- endcomment -%}
+  <template data-bulk-order-price-hidden-label>
+    {%- if customer == blank -%}
+      {%- liquid
+        assign login_url = routes.account_login_url
+        assign label = settings.login_to_view_price_label
+        assign link_open = '<a href="' | append: login_url | append: '" rel="nofollow" class="text-link font-medium">'
+        assign rendered_label = ''
+        assign bracket_parts = label | split: '['
+        for part in bracket_parts
+          if forloop.first
+            assign rendered_label = rendered_label | append: part
+            continue
+          endif
+          if part contains ']'
+            assign pair = part | split: ']'
+            assign link_text = pair[0] | strip
+            assign after_text = part | remove_first: pair[0] | remove_first: ']'
+            if login_url != blank and link_text != blank
+              assign rendered_label = rendered_label | append: link_open | append: link_text | append: '</a>' | append: after_text
+            else
+              assign rendered_label = rendered_label | append: link_text | append: after_text
+            endif
+          else
+            assign rendered_label = rendered_label | append: '[' | append: part
+          endif
+        endfor
+      -%}
+      {{ rendered_label }}
+    {%- else -%}
+      {{ settings.login_to_view_price_restricted_label | replace: '<a ', '<a rel="nofollow" class="text-link font-medium"' }}
+    {%- endif -%}
+  </template>
+
+  {%- if section.settings.subheading != blank or section.settings.heading != blank or section.settings.text != blank -%}
+    <div class="bulk-order__heading-block text-{{ section.settings.mobile_heading_alignment }} md:text-{{ section.settings.desktop_heading_alignment }} mb-4 md:mb-[26px]">
+      {%- if section.settings.subheading != blank -%}
+        <p class="subheading mb-2">{{- section.settings.subheading | escape -}}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <{{ section.settings.heading_tag }} class="heading-{{ section.settings.heading_size }} block p-break-words">
+          {%- render 'text-highlight',
+            id: section.id,
+            text: section.settings.heading,
+            highlight_effect: section.settings.highlight_effect,
+            text_transform: section.settings.text_transform,
+            disable_animation_fade: true
+          -%}
+        </{{ section.settings.heading_tag }}>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <div class="rte text-{{ section.settings.text_size }} mt-3">
+          {% render 'text-highlight',
+            id: section.id,
+            text: section.settings.text,
+            highlight_effect: section.settings.highlight_effect,
+            text_transform: section.settings.text_transform,
+            allow_html: true
+          %}
+        </div>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  <div class="bulk-order__search-bar flex justify-center mb-4 md:mb-[26px]">
+    <div
+      class="bulk-order__search-trigger relative w-full cursor-pointer"
+      x-ref="searchTrigger"
+      tabindex="-1"
+      @click="openPopup()"
+    >
+      <input
+        type="text"
+        id="bulk-order-search-trigger-{{ section.id }}"
+        class="w-full py-4 border border-solid color-border-[rgba(var(--color-line-and-border))] text-medium color-text-[rgba(var(--color-text),0.6)] pointer-events-none rounded-corners ps-6 pe-11"
+        placeholder="{{ 'bulk_order.search_placeholder' | t }}"
+        aria-label="{{ 'bulk_order.search_placeholder' | t }}"
+        aria-haspopup="dialog"
+        :aria-expanded="popupOpen"
+        readonly
+        @keydown.enter.prevent="openPopup()"
+        @keydown.space.prevent="openPopup()"
+      >
+      <span class="absolute inset-y-0 end-4 flex items-center pointer-events-none w-5 opacity-50">
+        {%- render 'icon-all', icon: 'icon-search' -%}
+      </span>
+    </div>
+  </div>
+
+  <div
+    x-show="popupOpen"
+    x-cloak
+    x-transition:enter="transition-opacity duration-500"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition-opacity duration-300"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    class="fixed inset-0 z-[55] header-search__scrim--compact cursor-pointer"
+    @click="closePopup()"
+    aria-hidden="true"
+  ></div>
+
+  <div
+    x-show="popupOpen"
+    x-cloak
+    x-transition:enter="transition-opacity duration-[250ms]"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition-opacity duration-200"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    :class="{ 'search-expand-open': popupOpen }"
+    class="bulk-order__popup color-bg-gradient-[var(--gradient-background)] rounded-corners"
+    @keydown.escape.window="closePopup()"
+    @keydown.tab="trapFocus($event)"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="bulk-order-dialog-title-{{ section.id }}"
+    x-ref="dialog"
+  >
+  <div class="bulk-order__popup-inner">
+
+    <div class="bulk-order__popup-header">
+      <span id="bulk-order-dialog-title-{{ section.id }}" class="h4">{{ 'bulk_order.popup_title' | t }}</span>
+      <button
+        type="button"
+        class="focus-inset cursor-pointer flex"
+        @click="closePopup()"
+        aria-label="{{ 'accessibility.close' | t }}"
+      >
+        <span class="button__close icon-close-medium-desktop icon-close-medium-mobile">{%- render 'icon-all', icon: 'icon-close' -%}</span>
+      </button>
+    </div>
+
+    <div class="bulk-order__popup-search">
+      <div class="field flex items-center border rounded-corners-md color-bg-[rgba(var(--color-background))] py-0.5 md:py-1">
+        <form class="form-search grow z-0 relative" @submit.prevent>
+          <label class="hidden" for="bulk-order-search-input">{{ 'bulk_order.search_placeholder' | t }}</label>
+          <input
+            id="bulk-order-search-input"
+            type="search"
+            class="input-search py-1.5 sm:text-base text-medium focus-visible:outline-none w-full ltr:pr-12 rtl:pl-12 appearance-none relative outline-none bg-transparent placeholder:text-current color-text-[rgba(var(--color-text),0.6)] ps-5"
+            placeholder="{{ 'bulk_order.search_placeholder' | t }}"
+            aria-label="{{ 'bulk_order.search_placeholder' | t }}"
+            autocomplete="off"
+            x-ref="popupInput"
+            x-model="searchQuery"
+            @input="onSearchInput()"
+          >
+          <span class="absolute w-8 h-8 p-1.5 ltr:right-2 rtl:left-2 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none">
+            <span class="w-full h-full color-text-[rgba(var(--color-text))]" x-show="!isSearching">{%- render 'icon-all', icon: 'icon-search' -%}</span>
+            <span class="w-full h-full animate-spin" x-show="isSearching" x-cloak>{%- render 'icon-all', icon: 'icon-loading' -%}</span>
+          </span>
+        </form>
+      </div>
+    </div>
+
+    <div
+      x-show="searchQuery.length > 0"
+      x-cloak
+      x-transition:enter="transition-[500ms_500ms] ease-out"
+      x-transition:enter-start="opacity-0 translate-y-[20px]"
+      x-transition:enter-end="opacity-100 translate-y-0"
+      x-transition:leave="ease-in duration-200"
+      x-transition:leave-start="opacity-100 translate-y-0"
+      x-transition:leave-end="opacity-0 translate-y-[20px]"
+      class="bulk-order__popup-results"
+    >
+      <div role="status" aria-live="polite" aria-atomic="true" class="sr-only" x-text="searchStatusText"></div>
+
+      <div x-show="!isSearching" class="bulk-order__popup-results-scroll scrollbar-body scrollbar-visible">
+        <div class="w-full">
+
+          <div
+            x-show="!isSearching && searchResults.length === 0 && searchQuery.length > 0"
+            class="bulk-order__popup-empty"
+          >
+            <p class="text-sm opacity-50" x-text="_strings.no_results.replace('__QUERY__', searchQuery)"></p>
+          </div>
+
+          <div x-show="searchResults.length > 0" class="bulk-order__popup-list" role="list">
+            <template x-for="row in searchResults" :key="row.variantId">
+              <div
+                class="bulk-order__popup-row color-border-[rgba(var(--color-line-and-border))]"
+                :class="{ 'color-bg-[rgba(var(--color-text),0.06)]': checkedVariants[row.variantId] }"
+                role="listitem"
+                @mouseenter="onRowEnter(row.variantId)"
+                @mouseleave="onRowLeave($event, row.variantId)"
+              >
+                <div class="bulk-order__popup-row-hover hover-rect" :style="{ transform: rowHoverTransform(row.variantId) }"></div>
+                <div class="bulk-order__popup-row-grid">
+                <label class="bulk-order__popup-row-checkbox" :class="{ 'opacity-50': row.priceHidden || !row.available, 'cursor-not-allowed': row.priceHidden || !row.available }">
+                  <input
+                    type="checkbox"
+                    class="input-checkbox shrink-0"
+                    x-effect="$el.checked = !row.priceHidden && !!checkedVariants[row.variantId]"
+                    @click="if (row.priceHidden) { $event.preventDefault(); }"
+                    @change="toggleVariant(row.variantId)"
+                    :disabled="!row.available"
+                  >
+                  <span class="sr-only" x-text="row.productTitle + (row.variantTitle ? ' — ' + row.variantTitle : '')"></span>
+                </label>
+
+                <div class="bulk-order__popup-row-image" :class="{ 'opacity-50': row.priceHidden || !row.available }">
+                  <img
+                    x-show="row.image"
+                    :src="getImgUrl(row.image)"
+                    :alt="row.productTitle"
+                    width="60"
+                    height="60"
+                    loading="lazy"
+                    class="w-12 md:w-[60px] rounded-corners object-cover shrink-0 h-auto aspect-[var(--bulk-order-image-ratio)]"
+                  >
+                  <div x-show="!row.image" class="w-12 md:w-[60px] overflow-hidden shrink-0 rounded-corners aspect-[var(--bulk-order-image-ratio)]">
+                    {%- render 'placeholder-image', image_type: 'product_1' -%}
+                  </div>
+                </div>
+
+                <div class="bulk-order__popup-row-info" :class="{ 'opacity-50': row.priceHidden || !row.available }">
+                  <span class="h5 md:h6 whitespace-nowrap overflow-hidden text-ellipsis" x-text="row.productTitle"></span>
+                  <span class="text-x-small opacity-60" x-show="row.variantTitle || row.sku">
+                    <span x-show="row.variantTitle" x-text="row.variantTitle"></span><span x-show="row.variantTitle && row.sku"> . </span><span x-show="row.sku" x-text="row.sku"></span>
+                  </span>
+
+                  <div class="flex items-center justify-between flex-wrap gap-1.5 mt-1.5 md:hidden">
+                    <div class="product-info__inventory-status" :data-inventory-status="row.inventoryStatus">
+                      <span class="product-info__inventory-label text-small flex items-center gap-1.5">
+                        <span class="flex relative mx-1">
+                          <span class="product-info__inventory-dot animate-ping absolute flex h-full w-full rounded-full opacity-75"></span>
+                          <span class="product-info__inventory-dot flex"></span>
+                        </span>
+                        <span x-text="row.inventoryText"></span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between flex-wrap gap-1.5 mt-1.5 md:hidden">
+                    <div class="inline-flex items-center rounded-corners-md overflow-hidden border color-border-[rgba(var(--color-text),0.2)]" role="group" :aria-label="_strings.quantity_label + ' ' + row.productTitle">
+                      <button type="button" class="flex items-center justify-center w-8 h-8 bg-transparent border-0 cursor-pointer disabled:cursor-not-allowed text-medium leading-none shrink-0 text-inherit" :disabled="row.priceHidden || !row.available" @click="changePopupQty(row.variantId, -1)" :aria-label="_strings.quantity_label + ' {{ 'accessibility.minus' | t | downcase }}'">−</button>
+                      <input type="number" class="w-8 h-8 text-center text-medium border-0 bg-transparent outline-none text-inherit appearance-none" :value="getPopupQty(row.variantId)" :name="'popup-qty-' + row.variantId" min="1" :disabled="row.priceHidden || !row.available" :aria-label="_strings.quantity_label + ' ' + row.productTitle" @change="setPopupQty(row.variantId, $event)">
+                      <button type="button" class="flex items-center justify-center w-8 h-8 bg-transparent border-0 cursor-pointer disabled:cursor-not-allowed text-medium leading-none shrink-0 text-inherit" :disabled="row.priceHidden || !row.available" @click="changePopupQty(row.variantId, 1)" :aria-label="_strings.quantity_label + ' {{ 'accessibility.plus' | t | downcase }}'">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bulk-order__popup-row-price is-mobile" :class="{ 'opacity-50': !row.available && !row.priceHidden }">
+                  <template x-if="!row.priceHidden">
+                    <div>
+                      <span>
+                        <span x-show="row.compareAtPriceFormatted" class="font-semibold">
+                          <span class="h4 color-text-[rgba(var(--color-sale-price))]" x-text="row.priceFormatted"></span>
+                          <span class="h7 line-through color-text-[rgba(var(--color-price))]" x-text="row.compareAtPriceFormatted"></span>
+                        </span>
+                        <span x-show="!row.compareAtPriceFormatted" class="h4 font-semibold color-text-[rgba(var(--color-price))]" x-text="row.priceFormatted"></span>
+                      </span>
+                      <span x-show="row.unitPrice" class="text-small opacity-80 mt-0.5 block" x-text="row.unitPrice"></span>
+                    </div>
+                  </template>
+                  <template x-if="row.priceHidden">
+                    <div class="text-small leading-snug" x-html="_priceHiddenLabel"></div>
+                  </template>
+                </div>
+
+                <div class="bulk-order__popup-row-inventory" :class="{ 'opacity-50': row.priceHidden || !row.available }">
+                  <div class="product-info__inventory-status" :data-inventory-status="row.inventoryStatus">
+                    <span class="product-info__inventory-label text-small flex items-center gap-1.5">
+                      <span class="flex relative mx-1">
+                        <span class="product-info__inventory-dot animate-ping absolute flex h-full w-full rounded-full opacity-75"></span>
+                        <span class="product-info__inventory-dot flex"></span>
+                      </span>
+                      <span x-text="row.inventoryText"></span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="bulk-order__popup-row-qty" :class="{ 'opacity-50': row.priceHidden || !row.available }">
+                  <div class="inline-flex items-center rounded-corners-md overflow-hidden border color-border-[rgba(var(--color-text),0.2)]" role="group" :aria-label="_strings.quantity_label + ' ' + row.productTitle">
+                    <button type="button" class="flex items-center justify-center w-11 h-11 bg-transparent border-0 cursor-pointer disabled:cursor-not-allowed text-medium leading-none shrink-0 text-inherit" :disabled="row.priceHidden || !row.available" @click="changePopupQty(row.variantId, -1)" :aria-label="_strings.quantity_label + ' {{ 'accessibility.minus' | t | downcase }}'">−</button>
+                    <input type="number" class="w-11 h-11 text-center text-medium border-0 bg-transparent outline-none text-inherit appearance-none" :value="getPopupQty(row.variantId)" :name="'popup-qty-' + row.variantId" min="1" :disabled="row.priceHidden || !row.available" :aria-label="_strings.quantity_label + ' ' + row.productTitle" @change="setPopupQty(row.variantId, $event)">
+                    <button type="button" class="flex items-center justify-center w-11 h-11 bg-transparent border-0 cursor-pointer disabled:cursor-not-allowed text-medium leading-none shrink-0 text-inherit" :disabled="row.priceHidden || !row.available" @click="changePopupQty(row.variantId, 1)" :aria-label="_strings.quantity_label + ' {{ 'accessibility.plus' | t | downcase }}'">+</button>
+                  </div>
+                </div>
+
+                <div class="bulk-order__popup-row-price is-desktop" :class="{ 'opacity-50': !row.available && !row.priceHidden }">
+                  <template x-if="!row.priceHidden">
+                    <div>
+                      <span>
+                        <span x-show="row.compareAtPriceFormatted" class="font-semibold">
+                          <span class="h5 color-text-[rgba(var(--color-sale-price))]" x-text="row.priceFormatted"></span>
+                          <span class="h7 line-through color-text-[rgba(var(--color-price))]" x-text="row.compareAtPriceFormatted"></span>
+                        </span>
+                        <span x-show="!row.compareAtPriceFormatted" class="h5 color-text-[rgba(var(--color-price))]" x-text="row.priceFormatted"></span>
+                      </span>
+                      <span x-show="row.unitPrice" class="text-small opacity-80 mt-0.5 block" x-text="row.unitPrice"></span>
+                    </div>
+                  </template>
+                  <template x-if="row.priceHidden">
+                    <div class="text-small leading-snug" x-html="_priceHiddenLabel"></div>
+                  </template>
+                </div>
+
+                </div>
+              </div>
+            </template>
+          </div>
+
+        </div>
+      </div>
+
+      <div x-show="searchResults.length > 0" class="bulk-order__popup-footer color-border-[rgba(var(--color-line-and-border))]">
+        <div class="bulk-order__popup-actions">
+          <custom-button>
+            <button
+              type="button"
+              class="button button-primary button-medium"
+              :disabled="!hasSelected"
+              :aria-disabled="!hasSelected"
+              @click="handleAddSelected()"
+            >
+              <span class="button-text text-nowrap">{{ 'bulk_order.add_product' | t }}</span>
+            </button>
+          </custom-button>
+          <custom-button>
+            <button
+              type="button"
+              class="button button-link button-no-padding anm-button-{{ settings.button_link_hover_animation }}"
+              :disabled="!hasSelected"
+              :aria-disabled="!hasSelected"
+              @click="clearSelected()"
+            >
+              {%- assign remove_all_label = 'bulk_order.remove_all' | t -%}
+              {%- render 'button-label', button_label: remove_all_label, show_button_style: 'text-link' -%}
+            </button>
+          </custom-button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+  </div>
+
+  <div
+    x-show="!hasItems"
+    x-cloak
+    class="bulk-order__empty"
+  >
+    <span class="block w-24 h-24 md:w-28 md:h-28 opacity-40">
+      {%- render 'icon-cart', icon: 'icon-cart' -%}
+    </span>
+    <p class="text-medium max-w-[400px]">{{ 'bulk_order.empty_description' | t }}</p>
+  </div>
+
+  <div class="bulk-order__table{% if section.settings.show_border %} border border-solid color-border-[rgba(var(--color-line-and-border))] p-2 md:p-4 rounded-corners{% endif %}" x-show="hasItems" x-cloak>
+
+    <div class="bulk-order__table-header-mobile color-border-[rgba(var(--color-line-and-border))]">
+      <span>{{ 'bulk_order.column_product' | t }}</span>
+      <span>{{ 'bulk_order.column_total' | t }}</span>
+    </div>
+
+    <div class="bulk-order__table-header color-border-[rgba(var(--color-line-and-border))]">
+      <span>{{ 'bulk_order.column_product' | t }}</span>
+      <span>{{ 'bulk_order.column_price' | t }}</span>
+      <span>{{ 'bulk_order.column_quantity' | t }}</span>
+      <span>{{ 'bulk_order.column_total' | t }}</span>
+      <span></span>
+    </div>
+
+    <div
+      class="bulk-order__table-list scrollbar-body scrollbar-visible"
+      role="list"
+      aria-label="{{ 'bulk_order.column_product' | t }}"
+    >
+      <template x-for="item in tableItems" :key="item.variantId">
+        <div
+          class="bulk-order__table-row color-border-[rgba(var(--color-line-and-border))]"
+          role="listitem"
+          @mouseenter="onRowEnter(item.variantId)"
+          @mouseleave="onRowLeave($event, item.variantId)"
+        >
+          <div class="bulk-order__table-row-hover hover-rect" :style="{ transform: rowHoverTransform(item.variantId) }"></div>
+
+          <div class="bulk-order__table-row-product">
+            <img
+              x-show="item.image"
+              :src="getImgUrl(item.image)"
+              :alt="item.productTitle"
+              width="56"
+              height="56"
+              loading="lazy"
+              class="w-12 md:w-[60px] rounded-corners object-cover shrink-0 h-auto aspect-[var(--bulk-order-image-ratio)]"
+            >
+            <div x-show="!item.image" class="overflow-hidden shrink-0 rounded-corners w-14 aspect-[var(--bulk-order-image-ratio)]">
+              {%- render 'placeholder-image', image_type: 'product_2' -%}
+            </div>
+            <div class="bulk-order__table-row-info">
+              <span class="h6 font-semibold whitespace-nowrap overflow-hidden text-ellipsis" x-text="item.productTitle"></span>
+              <span class="text-x-small font-bold color-text-[rgba(var(--color-text),0.6)]" x-show="item.variantTitle || item.sku">
+                <span x-show="item.variantTitle" x-text="item.variantTitle"></span><span x-show="item.variantTitle && item.sku"> · </span><span x-show="item.sku" x-text="item.sku"></span>
+              </span>
+              <div class="flex flex-col items-start gap-2 mt-1.5 flex-wrap md:hidden">
+                <div class="flex flex-col">
+                  <span>
+                    <span x-show="item.compareAtPriceFormatted" class="font-semibold color-text-[rgba(var(--color-sale-price))] h4" x-text="item.priceFormatted"></span>
+                    <span x-show="item.compareAtPriceFormatted" class="h7 font-semibold line-through color-text-[rgba(var(--color-price))]" x-text="item.compareAtPriceFormatted"></span>
+                    <span x-show="!item.compareAtPriceFormatted" class="font-semibold color-text-[rgba(var(--color-sale-price))] h4" x-text="item.priceFormatted"></span>
+                  </span>
+                  <span x-show="item.unitPrice" class="text-small opacity-80 mt-0.5" x-text="item.unitPrice"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="inline-flex items-center rounded-corners-md overflow-hidden border color-border-[rgba(var(--color-text),0.2)]" role="group" :aria-label="_strings.quantity_label + ' ' + item.productTitle">
+                    <button type="button" class="flex items-center justify-center w-8 h-8 bg-transparent border-0 cursor-pointer text-medium leading-none shrink-0 text-inherit" @click="changeTableQty(item.variantId, -1)" :aria-label="_strings.quantity_label + ' {{ 'accessibility.minus' | t | downcase }}'">−</button>
+                    <input
+                      type="number"
+                      class="w-8 h-8 text-center text-medium border-0 bg-transparent outline-none text-inherit appearance-none"
+                      :value="item.qty"
+                      :name="'table-qty-' + item.variantId"
+                      min="1"
+                      :aria-label="_strings.quantity_label + ' ' + item.productTitle"
+                      @change="setTableQty(item.variantId, $event)"
+                    >
+                    <button type="button" class="flex items-center justify-center w-8 h-8 bg-transparent border-0 cursor-pointer text-medium leading-none shrink-0 text-inherit" @click="changeTableQty(item.variantId, 1)" :aria-label="_strings.quantity_label + ' {{ 'accessibility.plus' | t | downcase }}'">+</button>
+                  </div>
+                  <button type="button" class="flex items-center justify-center bg-transparent border-0 cursor-pointer p-1 opacity-40 text-inherit shrink-0 w-7 h-7 hover:opacity-100" @click="removeItem(item.variantId)" :aria-label="_strings.remove_item + ' ' + item.productTitle">
+                    <span class="w-3.5 h-3.5" aria-hidden="true">{%- render 'icon-all', icon: 'icon-remove' -%}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bulk-order__table-row-price">
+            <span>
+              <span x-show="item.compareAtPriceFormatted">
+                <span class="font-semibold color-text-[rgba(var(--color-sale-price))] h5" x-text="item.priceFormatted"></span>
+                <span class="h7 font-semibold line-through color-text-[rgba(var(--color-price))]" x-text="item.compareAtPriceFormatted"></span>
+              </span>
+              <span x-show="!item.compareAtPriceFormatted" class="font-semibold color-text-[rgba(var(--color-sale-price))] h5" x-text="item.priceFormatted"></span>
+            </span>
+            <span x-show="item.unitPrice" class="text-small opacity-80 mt-0.5" x-text="item.unitPrice"></span>
+          </div>
+
+          <div class="bulk-order__table-row-qty">
+            <div class="inline-flex items-center rounded-corners-md overflow-hidden border color-border-[rgba(var(--color-text),0.2)]" role="group" :aria-label="_strings.quantity_label + ' ' + item.productTitle">
+              <button type="button" class="flex items-center justify-center w-11 h-11 bg-transparent border-0 cursor-pointer text-medium leading-none shrink-0 text-inherit" @click="changeTableQty(item.variantId, -1)" :aria-label="_strings.quantity_label + ' {{ 'accessibility.minus' | t | downcase }}'">−</button>
+              <input
+                type="number"
+                class="w-11 h-11 text-center text-medium border-0 bg-transparent outline-none text-inherit appearance-none"
+                :value="item.qty"
+                :name="'table-qty-' + item.variantId"
+                min="1"
+                :aria-label="_strings.quantity_label + ' ' + item.productTitle"
+                @change="setTableQty(item.variantId, $event)"
+              >
+              <button type="button" class="flex items-center justify-center w-11 h-11 bg-transparent border-0 cursor-pointer text-medium leading-none shrink-0 text-inherit" @click="changeTableQty(item.variantId, 1)" :aria-label="_strings.quantity_label + ' {{ 'accessibility.plus' | t | downcase }}'">+</button>
+            </div>
+          </div>
+
+          <div class="bulk-order__table-row-total h4 md:h5 font-semibold" x-text="getItemTotal(item)"></div>
+
+          <div class="bulk-order__table-row-remove">
+            <button type="button" class="flex items-center justify-center bg-transparent border-0 cursor-pointer p-1 opacity-40 text-inherit shrink-0 w-7 h-7 hover:opacity-100" @click="removeItem(item.variantId)" :aria-label="_strings.remove_item + ' ' + item.productTitle">
+              <span class="w-3.5 h-3.5" aria-hidden="true">{%- render 'icon-all', icon: 'icon-remove' -%}</span>
+            </button>
+          </div>
+
+        </div>
+      </template>
+    </div>
+
+    <p
+      x-show="submitError"
+      x-text="submitError"
+      class="color-text-[rgba(var(--error-message-color))] text-sm mt-3"
+    ></p>
+
+    <div class="bulk-order__table-footer color-border-[rgba(var(--color-line-and-border))]">
+      <custom-button>
+        <button
+          type="button"
+          class="button button-primary button-medium relative"
+          :class="{ 'pointer-events-none': isSubmitting }"
+          :disabled="isSubmitting"
+          :aria-disabled="isSubmitting"
+          @click="handleSubmit()"
+        >
+          <span class="button-text text-nowrap" :class="{ 'opacity-0': isSubmitting }">{{ 'bulk_order.add_to_cart' | t }}</span>
+          <span class="inline-block w-5 h-5 animate-spin absolute top-[calc(50%-10px)] left-[calc(50%-10px)]" x-show="isSubmitting" x-cloak>{%- render 'icon-all', icon: 'icon-loading' -%}</span>
+        </button>
+      </custom-button>
+      <custom-button>
+        <button
+          type="button"
+          class="button button-link button-no-padding anm-button-{{ settings.button_link_hover_animation }}"
+          :disabled="isSubmitting"
+          :aria-disabled="isSubmitting"
+          @click="clearAll()"
+        >
+          {%- assign clear_all_label = 'bulk_order.remove_all' | t -%}
+          {%- render 'button-label', button_label: clear_all_label, show_button_style: 'text-link' -%}
+        </button>
+      </custom-button>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="{{ 'bulk-order.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "t:bulk_order.name",
+  "tag": "section",
+  "class": "maximize-section section-bulk-order",
+  "limit": 1,
+  "enabled_on": {
+    "templates": ["page"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:global.header.content"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:global.text.subheading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:global.text.heading",
+      "default": "Bulk order",
+      "info": "t:global.text.highlight_info"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:global.text.heading_size",
+      "options": [
+        { "value": "small", "label": "t:global.size.small" },
+        { "value": "medium", "label": "t:global.size.medium" },
+        { "value": "large", "label": "t:global.size.large" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:global.text.heading_tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" },
+        { "value": "p", "label": "p" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:global.text.text",
+      "info": "t:global.text.highlight_info"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "t:global.text.text_size",
+      "options": [
+        { "value": "small", "label": "t:global.size.small" },
+        { "value": "medium", "label": "t:global.size.medium" },
+        { "value": "large", "label": "t:global.size.large" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "highlight_effect",
+      "label": "t:global.text.highlight_effect.label",
+      "options": [
+        { "value": "underline", "label": "t:global.text.highlight_effect.option_1" },
+        { "value": "marker", "label": "t:global.text.highlight_effect.option_2" },
+        { "value": "text-color-change", "label": "t:global.text.highlight_effect.option_3" },
+        { "value": "shadow", "label": "t:global.text.highlight_effect.option_4" }
+      ],
+      "default": "underline"
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "t:global.text.transform.label",
+      "options": [
+        { "value": "none", "label": "t:global.text.transform.none" },
+        { "value": "italic", "label": "t:global.text.transform.italic" },
+        { "value": "uppercase", "label": "t:global.text.transform.uppercase" },
+        { "value": "both", "label": "t:global.text.transform.italic_and_uppercase" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "desktop_heading_alignment",
+      "label": "t:bulk_order.settings.desktop_heading_alignment",
+      "options": [
+        { "value": "left", "label": "t:global.position.left" },
+        { "value": "center", "label": "t:global.position.center" },
+        { "value": "right", "label": "t:global.position.right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "mobile_heading_alignment",
+      "label": "t:global.position.mobile_heading_alignment",
+      "options": [
+        { "value": "left", "label": "t:global.position.left" },
+        { "value": "center", "label": "t:global.position.center" },
+        { "value": "right", "label": "t:global.position.right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:bulk_order.settings.products"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:global.ratio.image_ratio",
+      "options": [
+        { "value": "auto", "label": "t:global.ratio.natural" },
+        { "value": "square", "label": "t:global.ratio.square" },
+        { "value": "4/3", "label": "t:global.ratio.landscape" },
+        { "value": "16/9", "label": "t:global.ratio.wide" },
+        { "value": "2/3", "label": "t:global.ratio.portrait" },
+        { "value": "3/4", "label": "t:global.ratio.standard" }
+      ],
+      "default": "square"
+    },
+    {
+      "type": "header",
+      "content": "t:global.header.section_layout"
+    },
+    {
+      "type": "select",
+      "label": "t:global.section.section_width.label",
+      "id": "section_width",
+      "options": [
+        {
+          "label": "t:global.section.section_width.option_1",
+          "value": "page-width"
+        },
+        {
+          "label": "t:global.section.section_width.option_2",
+          "value": "full-width"
+        },
+        {
+          "label": "t:global.section.section_width.option_3",
+          "value": "full-width-padded"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "t:global.section.top_padding",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "t:global.section.bottom_padding",
+      "default": 32
+    },
+    {
+      "type": "checkbox",
+      "id": "show_section_divider",
+      "label": "t:global.section.show_section_divider",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:global.header.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_border",
+      "label": "t:bulk_order.settings.show_border",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme_light",
+      "default": "scheme-1",
+      "label": "t:global.colors.color_scheme_light"
+    },
+    {
+      "type": "color",
+      "id": "price_light",
+      "label": "t:global.colors.price_light",
+      "default": "rgba(0,0,0,0)"
+    },
+    {
+      "type": "color",
+      "id": "sale_price_light",
+      "label": "t:global.colors.sale_price_light",
+      "default": "rgba(0,0,0,0)"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme_dark",
+      "default": "scheme-2",
+      "label": "t:global.colors.color_scheme_dark"
+    },
+    {
+      "type": "color",
+      "id": "price_dark",
+      "label": "t:global.colors.price_dark",
+      "default": "rgba(0,0,0,0)"
+    },
+    {
+      "type": "color",
+      "id": "sale_price_dark",
+      "label": "t:global.colors.sale_price_dark",
+      "default": "rgba(0,0,0,0)"
+    }
+  ]
+}
+{% endschema %}

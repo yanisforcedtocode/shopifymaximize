@@ -1,0 +1,46 @@
+{%- liquid
+  assign is_guest = false
+  if customer == blank
+    assign is_guest = true
+  endif
+
+  assign default_label = 'products.product.login_to_view_price' | t
+  assign label = settings.login_to_view_price_label | default: default_label
+  assign login_url = routes.account_login_url
+
+  assign default_restricted = 'products.product.restricted_view_price' | t
+  assign restricted_label = settings.login_to_view_price_restricted_label | default: default_restricted
+
+  assign link_open = '<a href="' | append: login_url | append: '" rel="nofollow" class="login-to-view-price__link font-semibold button-link button-no-padding anm-button-flow">'
+
+  assign rendered_label = ''
+  assign bracket_parts = label | split: '['
+  for part in bracket_parts
+    if forloop.first
+      assign rendered_label = rendered_label | append: part
+      continue
+    endif
+
+    if part contains ']'
+      assign pair = part | split: ']'
+      assign link_text = pair[0] | strip
+      assign after_text = part | remove_first: pair[0] | remove_first: ']'
+      if login_url != blank and link_text != blank
+        assign rendered_label = rendered_label | append: link_open | append: link_text | append: '</a>' | append: after_text
+      else
+        assign rendered_label = rendered_label | append: link_text | append: after_text
+      endif
+    else
+      assign rendered_label = rendered_label | append: '[' | append: part
+    endif
+  endfor
+
+  assign label = rendered_label
+-%}
+<div class="login-to-view-price login-to-view-price--price {% unless disabled_border %} px-4 py-2 w-full text-center rounded-corners-md border border-dashed color-border-[rgba(var(--color-button-link))]{% else %} text-small{% endunless %}">
+  {%- if is_guest -%}
+    <span class="login-to-view-price__text font-normal">{{ label }}</span>
+  {%- else -%}
+    <div class="login-to-view-price__restricted rte font-normal">{{ restricted_label }}</div>
+  {%- endif -%}
+</div>

@@ -1,0 +1,85 @@
+# ==============================================================================
+# Shopify Theme Boilerplate .gitignore
+# ==============================================================================
+
+# --- Shopify CLI & Theme Kit ---
+.shopify/
+config.yml
+*.themekit
+
+# --- Environment & Secrets ---
+.env
+.env.*
+!.env.example
+!.env.template
+
+# --- Node & Package Managers ---
+node_modules/
+.pnp
+.pnp.*
+.pnpm-store/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# Package manager logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# --- Build Outputs & Caches ---
+dist/
+build/
+.cache/
+.parcel-cache/
+.vite/
+.turbo/
+.sass-cache/
+*.tsbuildinfo
+*.map
+
+# Uncomment below if your CI/CD pipeline builds compiled files before pushing
+# to Shopify (keep commented if using direct Shopify GitHub integration):
+# assets/*.css
+# assets/*.js
+
+# --- Testing & Coverage ---
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# --- Temporary & Backup Files ---
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# --- Editors & IDEs ---
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# --- OS Generated Files ---
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

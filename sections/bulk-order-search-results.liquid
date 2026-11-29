@@ -1,0 +1,121 @@
+{%- if predictive_search.performed -%}
+  <script type="application/json" id="bulk-order-results-data">
+    [
+      {%- for product in predictive_search.resources.products -%}
+        {%- assign full_product = all_products[product.handle] -%}
+        {%- assign display_variants = full_product.variants -%}
+        {%- capture price_hidden -%}{%- render 'can-hide-price', product: product -%}{%- endcapture -%}
+        {%- assign price_hidden = price_hidden | strip -%}
+        {%- liquid
+          assign is_apply_preorder = false
+          if settings.applied_products_preorder == blank and settings.applied_collections_preorder == blank
+            assign is_apply_preorder = true
+          else
+            assign list_product = ''
+            for prod in settings.applied_products_preorder
+              assign list_product = list_product | append: ';' | append: prod.id
+            endfor
+            for collec in settings.applied_collections_preorder
+              for prod in collec.products
+                assign list_product = list_product | append: ';' | append: prod.id
+              endfor
+            endfor
+            if list_product contains product.id
+              assign is_apply_preorder = true
+            endif
+          endif
+        -%}
+        {%- for v in display_variants -%}
+          {%- liquid
+            assign is_show_preorder = false
+            if is_apply_preorder
+              if settings.preorder_show == 'yes'
+                if v.inventory_management == null
+                  assign is_show_preorder = true
+                elsif v.inventory_quantity > 0
+                  assign is_show_preorder = true
+                elsif v.inventory_policy == 'continue' and v.inventory_management != null
+                  assign is_show_preorder = true
+                endif
+              elsif settings.preorder_show == 'on_back_ordered'
+                if v.inventory_policy == 'continue' and v.inventory_quantity < 1 and v.inventory_management != null
+                  assign is_show_preorder = true
+                endif
+              endif
+            endif
+
+            assign low_stock_threshold = settings.low_stock_threshold | plus: 0
+            assign inventory_status = ''
+            assign inventory_text = ''
+
+            if v.inventory_management != 'shopify'
+              assign inventory_status = 'in-stock'
+              assign inventory_text = 'products.product.inventory_status.in_stock' | t
+            elsif is_show_preorder
+              assign inventory_status = 'pre-order'
+              assign inventory_text = settings.pre_order_status_label
+              if inventory_text == blank
+                assign inventory_text = 'products.product.inventory_status.in_stock' | t
+              endif
+            elsif v.inventory_quantity > 0
+              if v.inventory_quantity <= low_stock_threshold
+                assign inventory_status = 'low-stock'
+                assign inventory_text = settings.low_stock_message
+                if inventory_text != blank
+                  assign inventory_text = inventory_text | replace: '{qty}', v.inventory_quantity
+                else
+                  assign inventory_text = 'products.product.inventory_status.low_stock' | t
+                endif
+              else
+                assign inventory_status = 'in-stock'
+                assign inventory_text = settings.in_stock_message
+                if inventory_text != blank
+                  assign inventory_text = inventory_text | replace: '{qty}', v.inventory_quantity
+                else
+                  assign inventory_text = 'products.product.inventory_status.in_stock' | t
+                endif
+              endif
+            elsif v.inventory_policy == 'continue'
+              assign inventory_status = 'out-of-stock-continue-selling'
+              assign inventory_text = settings.out_of_stock_continue_selling_label
+              if inventory_text == blank
+                assign inventory_text = 'products.product.inventory_status.out_of_stock_continue_selling' | t
+              endif
+            else
+              assign inventory_status = 'out-of-stock'
+              assign inventory_text = 'products.product.inventory_status.out_of_stock' | t
+            endif
+          -%}
+          {%- liquid
+            if v.unit_price_measurement
+              if settings.currency_code_enable
+                assign v_unit_price_str = v.unit_price | money_with_currency
+              else
+                assign v_unit_price_str = v.unit_price | money
+              endif
+              assign v_unit_price_str = v_unit_price_str | unit_price_with_measurement: v.unit_price_measurement
+            else
+              assign v_unit_price_str = ''
+            endif
+          -%}
+          {
+            "variantId": "{{ v.id }}",
+            "productId": {{ product.id }},
+            "productTitle": {{ product.title | json }},
+            "variantTitle": {% if v.title != 'Default Title' %}{{ v.title | json }}{% else %}""{% endif %},
+            "sku": {{ v.sku | default: '' | json }},
+            "image": {{ v.featured_image.src | default: product.featured_media.preview_image.src | default: '' | json }},
+            "price": {{ v.price }},
+            "compareAtPrice": {{ v.compare_at_price | default: 0 }},
+            "available": {{ v.available }},
+            "unitPrice": {{ v_unit_price_str | json }},
+            "priceHidden": {{ price_hidden }},
+            "isPreorder": {{ is_show_preorder }},
+            "inventoryStatus": {{ inventory_status | json }},
+            "inventoryText": {{ inventory_text | json }}
+          }{%- unless forloop.last and forloop.parentloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    ]
+  </script>
+{%- endif -%}
