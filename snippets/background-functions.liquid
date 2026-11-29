@@ -1,0 +1,20 @@
+{%- comment -%}
+  ==============================================================================
+  >>>>>>>>>>>>>>>>>>>> [CUSTOM CODE START — NON-VANILLA] <<<<<<<<<<<<<<<<<<<<<<<
+  ------------------------------------------------------------------------------
+  File: snippets/background-functions.liquid
+  Purpose: Custom Background Functions Loader (isolated from Maximize theme)
+  Notes:
+    - Rendered from layout/theme.liquid without altering core theme framework.
+    - Add custom, self-contained background scripts or integrations below.
+  ==============================================================================
+{%- endcomment -%}
+
+{%- comment -%} [CUSTOM] Tracks product view duration in localStorage (compilables/ts/productTracking.ts -> assets/productTracking.js) {%- endcomment -%}
+<script src="{{ 'productTracking.js' | asset_url }}" defer></script>
+
+{%- comment -%}
+  ==============================================================================
+  <<<<<<<<<<<<<<<<<<<<< [CUSTOM CODE END — NON-VANILLA] >>>>>>>>>>>>>>>>>>>>>>>>
+  ==============================================================================
+{%- endcomment -%}

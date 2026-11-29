@@ -284,5 +284,23 @@
     });
   </script>
 </div>
+
+{%- comment -%}
+  ==============================================================================
+  >>>>>>>>>>>>>>>>>>>> [CUSTOM CODE START — NON-VANILLA] <<<<<<<<<<<<<<<<<<<<<<<
+  ------------------------------------------------------------------------------
+  Custom Background Functions Loader (isolated from Maximize theme framework)
+  Snippet: snippets/background-functions.liquid
+  Purpose: Loads custom background utilities (e.g., productTracking.js) without
+           modifying core theme scripts or Alpine stores.
+  ==============================================================================
+{%- endcomment -%}
+{% render 'background-functions' %}
+{%- comment -%}
+  ==============================================================================
+  <<<<<<<<<<<<<<<<<<<<< [CUSTOM CODE END — NON-VANILLA] >>>>>>>>>>>>>>>>>>>>>>>>
+  ==============================================================================
+{%- endcomment -%}
+
 </body>
 </html>
