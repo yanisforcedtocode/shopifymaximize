@@ -10,6 +10,9 @@
   ==============================================================================
 {%- endcomment -%}
 
+{%- comment -%} [CUSTOM] Read-only window.fetch wrapper for /cart/add tracking (compilables/ts/fetchWrapper.ts -> assets/fetchWrapper.js) {%- endcomment -%}
+<script src="{{ 'fetchWrapper.js' | asset_url }}" defer></script>
+
 {%- comment -%} [CUSTOM] Tracks product view duration in localStorage (compilables/ts/productTracking.ts -> assets/productTracking.js) {%- endcomment -%}
 <script src="{{ 'productTracking.js' | asset_url }}" defer></script>
 
