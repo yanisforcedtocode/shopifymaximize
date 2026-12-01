@@ -1,0 +1,237 @@
+{%- comment -%}
+  Renders a FAQ metafield as a table: one row per Q&A pair.
+
+  Each metafield entry looks like:
+    Question: 第一次使用時，應該要注意什麼呢? | Answer: 其他的鍍膜或油膜附著在上面的話...
+
+  Accepts:
+    - right_label_of_row: either
+        a) text containing a [[namespace.key]] token (same as product-metafield-table), or
+        b) the FAQ text itself (from a connected dynamic source) — detected by "Question"
+    - product / current_variant: metafield lookup targets (variant first, then product)
+    - text_empty: shown when the metafield is missing, or an entry has no answer
+    - is_bullet_list: unused, accepted for call-site compatibility
+
+  Supported metafield types:
+    - list.single_line_text_field / list.multi_line_text_field (one entry per item)
+    - single_line_text_field / multi_line_text_field (one entry per line)
+
+  Usage:
+    {% render 'product-faq-table',
+      product: product,
+      current_variant: product.selected_or_first_available_variant,
+      text_empty: '-',
+      right_label_of_row: '[[custom.faq]]'
+    %}
+{%- endcomment -%}
+{%- liquid
+  assign faq_sep = '@@FAQ_SEP@@'
+  assign faq_items = blank
+  assign source = right_label_of_row | default: ''
+
+  if source contains 'Question'
+    # ---- Text mode: a connected dynamic source already holds the FAQ text ----
+    # (e.g. "{{ product.metafields.custom.faq | metafield_text }}" — list items joined by
+    #  commas / newlines / JSON). Split on the "Question:" markers themselves.
+    assign normalized = source | replace: 'Question：', 'Question:' | replace: 'Question:', faq_sep | append: ''
+    assign raw_items = normalized | split: faq_sep
+    assign faq_joiners = ', and|、|及|和|,|，|;|；' | split: '|'
+    assign cleaned = ''
+    for raw in raw_items
+      if forloop.first
+        continue
+      endif
+      assign entry = raw | strip
+      # metafield_text joins list items using the locale's list format
+      # (zh-HK: "A、B、C及D", zh-CN: "A、B、C和D", en: "A, B, and C").
+      # Every entry except the last is followed by one of those joiners — strip it once.
+      unless forloop.last
+        for joiner in faq_joiners
+          assign joiner_size = joiner | size
+          assign joiner_offset = 0 | minus: joiner_size
+          assign entry_tail = entry | slice: joiner_offset, joiner_size
+          if entry_tail == joiner
+            assign entry_size = entry | size | minus: joiner_size
+            assign entry = entry | slice: 0, entry_size | strip
+            break
+          endif
+        endfor
+      endunless
+      # Trim trailing list separators / JSON punctuation left over from the join
+      for i in (1..6)
+        assign tail = entry | slice: -1, 1
+        if tail == ',' or tail == '"' or tail == ']' or tail == '[' or tail == '，'
+          assign entry_size = entry | size | minus: 1
+          assign entry = entry | slice: 0, entry_size | strip
+        else
+          break
+        endif
+      endfor
+      if entry != blank
+        assign cleaned = cleaned | append: faq_sep | append: 'Question:' | append: entry
+      endif
+    endfor
+    assign faq_items = cleaned | remove_first: faq_sep | split: faq_sep
+
+  elsif source contains '[['
+    # ---- Key mode: [[namespace.key]] token, looked up on variant then product ----
+    assign token = source | split: '[[' | last | split: ']]' | first | strip
+    assign ns = token | split: '.' | first
+    assign key = token | split: '.' | last
+
+    assign val = blank
+    if current_variant != blank
+      assign val = current_variant.metafields[ns][key]
+    endif
+    if val == blank
+      assign val = product.metafields[ns][key]
+    endif
+
+    if val != blank
+      if val.list?
+        assign faq_items = val.value
+      else
+        assign faq_items = val.value | newline_to_br | replace: '<br />', faq_sep | split: faq_sep
+      endif
+    endif
+  endif
+-%}
+
+{%- if faq_items != blank and faq_items.size > 0 -%}
+  {%- style -%}
+    .product-faq-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      border: 1px solid rgb(var(--color-line-and-border-no-alpha) / 0.6);
+      border-radius: var(--rounded-corners, 6px);
+      overflow: hidden;
+      text-align: start;
+    }
+    .product-faq-table__row + .product-faq-table__row > td {
+      border-top: 1px solid rgb(var(--color-line-and-border-no-alpha) / 0.6);
+    }
+    .product-faq-table td {
+      padding: 14px 16px;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    /* Question cell: tinted background, bold heading color */
+    .product-faq-table__question {
+      width: 38%;
+      background: rgb(var(--color-text-no-alpha) / 0.05);
+      color: rgb(var(--color-heading));
+      font-weight: 600;
+      border-inline-end: 3px solid rgb(var(--color-button));
+    }
+    /* Answer cell: plain background, body text color */
+    .product-faq-table__answer {
+      color: rgb(var(--color-text));
+      font-weight: 400;
+    }
+    .product-faq-table__pair {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .product-faq-table__badge {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    /* Q badge: solid; A badge: outlined */
+    .product-faq-table__question .product-faq-table__badge {
+      background: rgb(var(--color-button));
+      color: rgb(var(--color-button-text));
+    }
+    .product-faq-table__answer .product-faq-table__badge {
+      background: transparent;
+      color: rgb(var(--color-button));
+      border: 1.5px solid rgb(var(--color-button));
+    }
+    .product-faq-table__text {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-top: 1px;
+    }
+    /* Mobile: stack Q above A inside each row */
+    @media screen and (max-width: 767px) {
+      .product-faq-table,
+      .product-faq-table tbody,
+      .product-faq-table__row,
+      .product-faq-table td {
+        display: block;
+        width: 100%;
+      }
+      .product-faq-table__question {
+        border-inline-end: 0;
+        border-inline-start: 3px solid rgb(var(--color-button));
+      }
+      .product-faq-table__row + .product-faq-table__row > .product-faq-table__answer {
+        border-top: 0;
+      }
+    }
+  {%- endstyle -%}
+
+  <table class="product-faq-table">
+    <tbody>
+      {%- for item in faq_items -%}
+        {%- liquid
+          # Normalise full-width colon / pipe variants
+          assign line = item | strip | replace_first: 'Question：', 'Question:' | replace_first: 'Answer：', 'Answer:' | replace: '｜', '|'
+          if line == blank
+            continue
+          endif
+
+          # Question = text between "Question:" and "Answer:" (minus the "|" separator)
+          assign q_part = line | split: 'Answer:' | first
+          assign question = q_part | remove_first: 'Question:' | strip
+          assign last_char = question | slice: -1, 1
+          if last_char == '|'
+            assign question_size = question | size | minus: 1
+            assign question = question | slice: 0, question_size | strip
+          endif
+
+          # Answer = everything after the first "Answer:" (keeps any "|" or ":" inside the answer)
+          assign answer = ''
+          if line contains 'Answer:'
+            assign answer = line | remove_first: q_part | remove_first: 'Answer:' | strip
+          endif
+        -%}
+        <tr class="product-faq-table__row">
+          <td class="product-faq-table__question">
+            <div class="product-faq-table__pair">
+              <span class="product-faq-table__badge" aria-hidden="true">Q</span>
+              <span class="product-faq-table__text">
+                <span class="sr-only">Question: </span>{{ question | escape }}
+              </span>
+            </div>
+          </td>
+          <td class="product-faq-table__answer">
+            <div class="product-faq-table__pair">
+              <span class="product-faq-table__badge" aria-hidden="true">A</span>
+              <span class="product-faq-table__text">
+                <span class="sr-only">Answer: </span>
+                {%- if answer != blank -%}
+                  {{ answer | escape }}
+                {%- else -%}
+                  {{ text_empty }}
+                {%- endif -%}
+              </span>
+            </div>
+          </td>
+        </tr>
+      {%- endfor -%}
+    </tbody>
+  </table>
+{%- else -%}
+  {{ text_empty }}
+{%- endif -%}

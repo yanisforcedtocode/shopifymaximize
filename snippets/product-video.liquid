@@ -1,0 +1,117 @@
+{%- comment -%}
+  Renders product videos from a metafield, using the same markup and render path
+  as videos embedded in the product description (YouTube embed iframe inside .rte,
+  rendered through 'truncate-text', which adds loading="lazy").
+
+  Each metafield entry is an embed URL, e.g.:
+    https://www.youtube.com/embed/b_UlLCD7gh4
+  (youtube.com/watch?v=… and youtu.be/… links are converted to /embed/ URLs)
+
+  Accepts:
+    - right_label_of_row: either
+        a) text containing a [[namespace.key]] token, or
+        b) the metafield text itself (from a connected dynamic source) — detected by "http"
+    - product / current_variant: metafield lookup targets (variant first, then product)
+    - currentId: block id (passed to truncate-text)
+    - number_of_lines_shown / read_more_label / see_less_label: passed to truncate-text
+
+  Supported metafield types:
+    - list.url / list.single_line_text_field (one video per item)
+    - url / single_line_text_field / multi_line_text_field (one video per line)
+
+  Usage:
+    {% render 'product-video',
+      product: product,
+      current_variant: product.selected_or_first_available_variant,
+      right_label_of_row: '[[custom.videos]]',
+      currentId: block.id,
+      number_of_lines_shown: block.settings.number_of_lines_shown,
+      read_more_label: block.settings.read_more_label,
+      see_less_label: block.settings.see_less_label
+    %}
+{%- endcomment -%}
+{%- liquid
+  assign video_sep = '@@VIDEO_SEP@@'
+  assign raw_items = blank
+  assign source = right_label_of_row | default: ''
+
+  if source contains 'http'
+    # ---- Text mode: dynamic source already holds the text ----
+    # metafield_text joins list items with the locale's list format (zh-HK: "A、B及C"),
+    # so split on the URL scheme itself; separators are trimmed per item below.
+    assign raw_items = source | replace: 'https://', '@@VIDEO_SEP@@https://' | replace: 'http://', '@@VIDEO_SEP@@http://' | split: video_sep
+
+  elsif source contains '[['
+    # ---- Key mode: [[namespace.key]] token, looked up on variant then product ----
+    assign token = source | split: '[[' | last | split: ']]' | first | strip
+    assign ns = token | split: '.' | first
+    assign key = token | split: '.' | last
+
+    assign val = blank
+    if current_variant != blank
+      assign val = current_variant.metafields[ns][key]
+    endif
+    if val == blank
+      assign val = product.metafields[ns][key]
+    endif
+
+    if val != blank
+      if val.list?
+        assign raw_items = val.value
+      else
+        assign raw_items = val.value | append: '' | newline_to_br | replace: '<br />', video_sep | split: video_sep
+      endif
+    endif
+  endif
+
+  # ---- Build the embed markup (same format as the description's YouTube embeds) ----
+  assign video_html = ''
+  for raw in raw_items
+    # Keep only the URL: cut at the first separator / whitespace / markup character
+    assign url = raw | append: '' | strip | split: ' ' | first | split: '、' | first | split: '及' | first | split: '和' | first | split: '，' | first | split: '"' | first | split: '<' | first | split: ']' | first
+    assign url = url | strip
+    assign url_tail = url | slice: -1, 1
+    if url_tail == ',' or url_tail == ';'
+      assign url_size = url | size | minus: 1
+      assign url = url | slice: 0, url_size
+    endif
+
+    unless url contains 'https://'
+      continue
+    endunless
+
+    # Normalise common YouTube share links to embed URLs
+    if url contains 'youtube.com/watch'
+      assign video_id = url | split: 'v=' | last | split: '&' | first
+      assign url = 'https://www.youtube.com/embed/' | append: video_id
+    elsif url contains 'youtu.be/'
+      assign video_id = url | split: 'youtu.be/' | last | split: '?' | first
+      assign url = 'https://www.youtube.com/embed/' | append: video_id
+    endif
+
+    if url contains 'youtube'
+      assign video_title = 'YouTube video player'
+    else
+      assign video_title = 'Video player'
+    endif
+
+    capture video_iframe
+      echo '<p><iframe width="560" height="315" src="'
+      echo url | escape
+      echo '" title="'
+      echo video_title
+      echo '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></p>'
+    endcapture
+    assign video_html = video_html | append: video_iframe
+  endfor
+-%}
+
+{%- if video_html != blank -%}
+  {%- render 'truncate-text',
+    number_of_lines_shown: number_of_lines_shown,
+    currentId: currentId,
+    content: video_html,
+    read_more_label: read_more_label,
+    see_less_label: see_less_label
+  -%}
+{%- endif -%}

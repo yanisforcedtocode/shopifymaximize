@@ -1,0 +1,102 @@
+{% if article.handle == 'wisdom-startup/windscreen_wiper_blade_change_001' %}
+<div class = "article__section__container">
+{%  endif %}
+
+{% if product.handle == '3m-hk-ultimate-coating-wiper-blades'or product.handle == '3m-hk-extreme-coating-wiper-blades-for-european-cars' or product.handle == "hepa-king-silicone-coating-wiper-blades" or article.handle == 'wisdom-startup/windscreen_wiper_blade_change_001' or product.handle == "soft99-gzox-rain-repellent-coating-wiper-blades"%}
+  <div class="homePage_spacer__section" style="height:30px; background:#F3F3F3">
+  </div>
+  <div class="product_main_section_standard" id="wiperSearch_section" data-sectionid="{{ section.id }}">
+    <h2 class = "h3main">尋找你的水撥</h2>
+    {% if product.handle == "hepa-king-silicone-coating-wiper-blades" %}
+      <script defer="defer" src="{{ 'script--wiperSearchHepa.js' | asset_url }}"></script>
+    {% elsif product.handle == "soft99-gzox-rain-repellent-coating-wiper-blades" %}
+      <script defer="defer" src="{{ 'script--wiperSearchGzox.js' | asset_url }}"></script>
+    {% elsif article.handle == 'wisdom-startup/windscreen_wiper_blade_change_001' %}
+      <script defer="defer" src="{{ 'script--wiperSearchGzox.js' | asset_url }}"></script>
+    {% else %}
+      <script defer="defer" src="{{ 'script--wiperSearch.js' | asset_url }}"></script>
+    {% endif %}
+    {{ 'style-main_product_wiperSearch.css' | asset_url | stylesheet_tag }}
+    <div class="wiperSearchGrid">
+      <div class="wiperModelQueryInput_container">
+        <h2 class="h4main">車款搜尋</h2>
+        <input type="text" id="wiperModelQueryInput" placeholder="輸入車型，例如 Prius...">
+      </div>
+      <div class="wiperBrandSelector_container" style = "display: none">
+        <h2 class="h5main">車廠品牌</h2>
+        <div id="wiperBrandSelector">
+          <div class="wiperBrandSelector_item_grid">
+            {% for block in section.blocks %}
+              {% liquid
+                if forloop.index < 11
+                  assign display = 'block'
+                else
+                  assign display = 'block'
+                endif
+              %}
+              <div
+                class="wiperBrandSelector_item"
+                data-brandtitle="{{ block.settings.title }}"
+                style="display: {{ display }}"
+              >
+                <div class="wiperBrandSelector_item_grid_imageWrapper">
+                  {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy' }}
+                </div>
+                <div class="wiperBrandSelector_item_grid_contentWrapper">
+                  <h3 class="brandtitle">{{ block.settings.title }}</h3>
+                  <span class="brand_count"></span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wiperResearchResult_container">
+      <h2 class = "h6main">搜尋結果</h2>
+      <span id="wiperResearchResult_count">(1307)</span>
+      <div class="wiperSearchCurrentQueries_container" id="wiperSearchCurrentQueries_vp"></div>
+      <div class="wiperSearch_result_container" id="wiperSearchResultsArea">
+        {% render 'snippet_3dotsLoader', color: 'grey' %}
+      </div>
+    </div>
+    <div class="wiperResearchPagination_container" id="wiperResearchPagination_container"></div>
+  </div>
+{% else %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "WiperSearchWidget",
+  "tag": "section",
+  "limit": 1,
+  "max_blocks": 30,
+  "blocks": [
+    {
+      "name": "brand",
+      "type": "brand_block",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "WiperSearchWidget"
+    }
+  ]
+}
+{% endschema %}
+
+{% if article.handle == 'wisdom-startup/windscreen_wiper_blade_change_001' %}
+</div>
+{% endif %}

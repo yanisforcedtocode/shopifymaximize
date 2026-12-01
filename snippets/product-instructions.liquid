@@ -1,0 +1,146 @@
+{%- comment -%}
+  Renders step-by-step instructions from a list metafield.
+
+  Data (list.single_line_text_field), e.g.:
+    ["### 使用方法", "將毛氈部放在玻璃表面上，…", "塗抹中不時調整鍍膜液體流出的量…"]
+
+  Rules:
+    - An entry containing "使用方法" is skipped (the block heading setting provides the title)
+    - An entry starting with "#" is a sub-title ("#" markers are removed)
+    - Every other entry is a step, numbered from 1 (numbering restarts after each sub-title)
+
+  Accepts:
+    - right_label_of_row: text containing a [[namespace.key]] token
+    - product / current_variant: metafield lookup targets (variant first, then product)
+
+  Usage:
+    {% render 'product-instructions',
+      product: product,
+      current_variant: product.selected_or_first_available_variant,
+      right_label_of_row: '[[custom.genai_product_instructions]]'
+    %}
+{%- endcomment -%}
+{%- liquid
+  assign items = blank
+  assign source = right_label_of_row | default: ''
+
+  if source contains '[['
+    assign token = source | split: '[[' | last | split: ']]' | first | strip
+    assign ns = token | split: '.' | first
+    assign key = token | split: '.' | last
+
+    assign val = blank
+    if current_variant != blank
+      assign val = current_variant.metafields[ns][key]
+    endif
+    if val == blank
+      assign val = product.metafields[ns][key]
+    endif
+
+    if val != blank
+      if val.list?
+        assign items = val.value
+      else
+        assign items = val.value | append: '' | newline_to_br | replace: '<br />', '@@STEP_SEP@@' | split: '@@STEP_SEP@@'
+      endif
+    endif
+  endif
+-%}
+
+{%- if items != blank and items.size > 0 -%}
+  {%- style -%}
+    .product-instructions__title {
+      margin: 0 0 12px;
+    }
+    .product-instructions__title:not(:first-child) {
+      margin-top: 24px;
+    }
+    .product-instructions__list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .product-instructions__step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 0;
+    }
+    .product-instructions__index {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgb(var(--color-button));
+      color: rgb(var(--color-button-text));
+      font-size: 0.8125rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .product-instructions__text {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-top: 2px;
+      overflow-wrap: anywhere;
+    }
+  {%- endstyle -%}
+
+  <div class="product-instructions">
+    {%- assign list_open = false -%}
+    {%- assign step_index = 0 -%}
+    {%- for item in items -%}
+      {%- liquid
+        assign line = item | append: '' | strip
+        if line == blank or line contains '使用方法'
+          continue
+        endif
+
+        assign first_char = line | slice: 0, 1
+        assign is_title = false
+        if first_char == '#'
+          assign is_title = true
+        endif
+      -%}
+
+      {%- if is_title -%}
+        {%- liquid
+          # Remove markdown heading markers ("### ")
+          for i in (1..6)
+            assign lead = line | slice: 0, 1
+            if lead == '#'
+              assign line = line | remove_first: '#'
+            else
+              break
+            endif
+          endfor
+          assign line = line | strip
+        -%}
+        {%- if list_open -%}
+          </ol>
+          {%- assign list_open = false -%}
+        {%- endif -%}
+        {%- assign step_index = 0 -%}
+        <p class="product-instructions__title h5 heading-small anm-fade-element" data-fade-on-intersect>{{ line | escape }}</p>
+      {%- else -%}
+        {%- unless list_open -%}
+          <ol class="product-instructions__list">
+          {%- assign list_open = true -%}
+        {%- endunless -%}
+        {%- assign step_index = step_index | plus: 1 -%}
+        <li class="product-instructions__step anm-fade-element" data-fade-on-intersect>
+          <span> </span><span class="product-instructions__index" aria-hidden="true">{{ step_index }}</span>
+          <span class="product-instructions__text rte">{{ line | escape }}</span>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if list_open -%}
+      </ol>
+    {%- endif -%}
+  </div>
+{%- endif -%}

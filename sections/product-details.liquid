@@ -133,8 +133,18 @@
                 </div>
               {% endif %}
               {% liquid
+                assign details = blank
                 if block.settings.table_detail != blank
-                  assign details = block.settings.table_detail | remove: '<div class="metafield-rich_text_field">' | remove: '</div>' | remove: '<p>' | split: '</p>'
+                  if block.settings.table_detail contains '<li'
+                    # List metafield connected via metafield_tag, e.g. list.single_line_text_field:
+                    #   <ul class="metafield-single_line_text_field-array"><li ...>產地: 日本製</li>...</ul>
+                    # Each <li> is one row → convert to a single "table" with <br/>-separated rows.
+                    assign spec_rows = block.settings.table_detail | replace: '</li>', '@@SPEC_ROW@@' | strip_html | replace: '@@SPEC_ROW@@', '<br/>'
+                    assign details = spec_rows | split: '@@SPEC_TABLE@@'
+                  else
+                    # Rich text: each paragraph is a table, each <br> a row
+                    assign details = block.settings.table_detail | remove: '<div class="metafield-rich_text_field">' | remove: '</div>' | remove: '<p>' | split: '</p>'
+                  endif
                 endif
               %}
               <div class="product-details__specifications__table-wrapper" x-data="{ readMore: false }">
@@ -152,12 +162,16 @@
                         {% assign count_row = count_row | plus: 1 %}
                         <li {% if count_row > block.settings.row_shown_by_default %} x-show="readMore" x-collapse.duration.300ms {% endif %}>
                           <span>
-                            {% liquid 
+                            {% liquid
+                              # Key = text before the FIRST colon, content = everything after it
+                              # (so values containing ":" are kept intact). Full-width "：" is accepted too.
+                              assign row = row | strip | replace_first: '：', ':'
                               assign row_split = row | split: ':'
-                              assign first_char = row_split | first | slice: 0, 1
-                              assign left_label = row_split | first | remove_first: '-' | strip
-                              assign detail_value = row_split | last | strip
+                              assign row_key = row_split | first
+                              assign first_char = row_key | strip | slice: 0, 1
+                              assign left_label = row_key | strip | remove_first: '-' | strip
                               assign row_length = row_split | size
+                              assign detail_value = row | remove_first: row_key | remove_first: ':' | strip
                             %}
                             <p class="rte w-1/3 anm-fade-element p-break-words{% if first_char == '-' %} pl-4 rtl:pl-0 rtl:pr-4{% endif %}" data-fade-on-intersect>
                               {{ left_label }}
@@ -192,6 +206,41 @@
                 {% endif %}
               </div>
             </div>
+          {%- when 'faq' -%}
+            <div class="product-details__specifications" {{ block.shopify_attributes }}>
+              {% if block.settings.heading != blank or block.settings.text != blank %}
+                <div 
+                  class="product-details__specifications__heading flex flex-col gap-y-1 md:gap-y-2 text-{{ block.settings.text_alignment }} anm-fade-element pb-2 md:pb-4" 
+                  data-fade-on-intersect
+                >
+                  {% if block.settings.heading != blank %}
+                    <p class="product-details__specifications__heading__title h4 anm-fade-element heading-{{ block.settings.heading_size }} block-title-size" data-fade-on-intersect>{{ block.settings.heading }}</p>
+                  {% endif %}
+                  {% if block.settings.text != blank %}
+                    <div class="product-details__specifications__heading__text rte anm-fade-element" data-fade-on-intersect>
+                      {{ block.settings.text }}
+                    </div>
+                  {% endif %}
+                </div>
+              {% endif %}
+              {% liquid
+                # faq_metafield is either a key ("custom.faq") or, when a dynamic source is
+                # connected, the metafield text itself — pass the text through unchanged.
+                assign faq_source = block.settings.faq_metafield
+                unless faq_source contains 'Question' or faq_source contains '[['
+                  assign faq_source = '[[' | append: faq_source | append: ']]'
+                endunless
+              %}
+              <div class="product-details__faq-table-wrapper anm-fade-element" data-fade-on-intersect>
+                {% render "product-faq-table",
+                  product: product,
+                  current_variant: product.selected_or_first_available_variant,
+                  text_empty: block.settings.text_empty_fields,
+                  right_label_of_row: faq_source
+                %}
+              </div>
+            </div>
+
           {%- when 'rich_text' -%}
             <div class="product-details__richtext" 
               {{ block.shopify_attributes }}
@@ -367,6 +416,54 @@
                 </div>
               {% endif %}
             </div>
+          {%- when 'video' -%}
+            {% liquid
+              # Videos come from the list.url metafield custom.genAI_product_video.
+              # (list.url can't be connected as a dynamic source, so the key is hardcoded.)
+              assign video_source = '[[custom.genAI_product_video]]'
+            %}
+            {%- capture product_video_html -%}
+              {%- render 'product-video',
+                product: product,
+                current_variant: product.selected_or_first_available_variant,
+                right_label_of_row: video_source,
+                currentId: block.id,
+                number_of_lines_shown: block.settings.number_of_lines_shown,
+                read_more_label: block.settings.read_more_label,
+                see_less_label: block.settings.see_less_label
+              -%}
+            {%- endcapture -%}
+            {% if product_video_html != blank %}
+              <div class="product-details__description product-details__video" {{ block.shopify_attributes }}>
+                {% if block.settings.heading != blank %}
+                  <p
+                    class="product-details__description__heading h4 anm-fade-element heading-{{ block.settings.heading_size }} block-title-size text-{{ block.settings.heading_alignment }}"
+                    x-intersect.once="$el.classList.add('is-visible')"
+                  >
+                    {{ block.settings.heading }}
+                  </p>
+                {% endif %}
+                <div class="product-details__description__content rte{% if block.settings.heading != blank %} pt-2 md:pt-4{% endif %}">
+                  {{ product_video_html }}
+                </div>
+              </div>
+            {% endif %}
+          {%- when 'instruction' -%}
+            {%- capture product_instructions_html -%}
+              {%- render 'product-instructions',
+                product: product,
+                current_variant: product.selected_or_first_available_variant,
+                right_label_of_row: '[[custom.genai_product_instructions]]'
+              -%}
+            {%- endcapture -%}
+            {% if product_instructions_html != blank %}
+              <div class="product-details__instructions text-{{ block.settings.text_alignment }}" {{ block.shopify_attributes }}>
+                {% if block.settings.heading != blank %}
+                  <p class="product-details__specifications__heading__title h4 anm-fade-element heading-{{ block.settings.heading_size }} block-title-size pb-2 md:pb-4" data-fade-on-intersect>{{ block.settings.heading }}</p>
+                {% endif %}
+                {{ product_instructions_html }}
+              </div>
+            {% endif %}
         {% endcase %}
       {% endfor %}
     </div>
@@ -1058,6 +1155,76 @@
       ]
     },
     {
+      "type": "faq",
+      "name": "FAQ table",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "FAQ",
+          "label": "t:global.text.heading"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "t:global.text.heading_size",
+          "default": "medium",
+          "options": [
+            {
+              "label": "t:global.size.small",
+              "value": "small"
+            },
+            {
+              "label": "t:global.size.medium",
+              "value": "medium"
+            },
+            {
+              "label": "t:global.size.large",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:global.text.text"
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "options": [
+            {
+              "value": "left",
+              "label": "t:global.position.left"
+            },
+            {
+              "value": "center",
+              "label": "t:global.position.center"
+            },
+            {
+              "value": "right",
+              "label": "t:global.position.right"
+            }
+          ],
+          "default": "left",
+          "label": "t:global.alignment.text"
+        },
+        {
+          "type": "text",
+          "id": "faq_metafield",
+          "default": "custom.faq",
+          "label": "FAQ metafield",
+          "info": "Connect a dynamic source, or enter a metafield key (namespace.key). Each entry: \"Question: ... | Answer: ...\""
+        },
+        {
+          "type": "text",
+          "id": "text_empty_fields",
+          "default": "-",
+          "label": "t:comparison_overlay.settings.grid.text_empty_field"
+        }
+      ]
+    },
+    {
       "type": "description",
       "name": "t:global.text.description",
       "settings": [
@@ -1142,6 +1309,103 @@
           "id": "see_less_label",
           "default": "See less",
           "label": "t:global.text.see_less_label"
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Video",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "Video",
+          "label": "t:global.text.heading"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "t:global.text.heading_size",
+          "default": "medium",
+          "options": [
+            { "label": "t:global.size.small", "value": "small" },
+            { "label": "t:global.size.medium", "value": "medium" },
+            { "label": "t:global.size.large", "value": "large" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "heading_alignment",
+          "options": [
+            { "value": "left", "label": "t:global.position.left" },
+            { "value": "center", "label": "t:global.position.center" },
+            { "value": "right", "label": "t:global.position.right" }
+          ],
+          "default": "left",
+          "label": "t:global.alignment.heading"
+        },
+        {
+          "type": "select",
+          "id": "number_of_lines_shown",
+          "label": "t:global.text.default_content_height.label",
+          "info": "t:global.text.default_content_height.info",
+          "default": "none",
+          "options": [
+            { "value": "none", "label": "t:global.text.default_content_height.show_full" },
+            { "value": "small", "label": "t:global.size.small" },
+            { "value": "medium", "label": "t:global.size.medium" },
+            { "value": "large", "label": "t:global.size.large" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "read_more_label",
+          "default": "Read more",
+          "label": "t:global.text.read_more_label"
+        },
+        {
+          "type": "text",
+          "id": "see_less_label",
+          "default": "See less",
+          "label": "t:global.text.see_less_label"
+        }
+      ]
+    },
+    {
+      "type": "instruction",
+      "name": "Instructions",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Steps come from the metafield custom.genai_product_instructions and are numbered from 1. Entries containing \"使用方法\" are hidden; use the heading below as the title."
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "使用方法",
+          "label": "t:global.text.heading"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "t:global.text.heading_size",
+          "default": "medium",
+          "options": [
+            { "label": "t:global.size.small", "value": "small" },
+            { "label": "t:global.size.medium", "value": "medium" },
+            { "label": "t:global.size.large", "value": "large" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "options": [
+            { "value": "left", "label": "t:global.position.left" },
+            { "value": "center", "label": "t:global.position.center" },
+            { "value": "right", "label": "t:global.position.right" }
+          ],
+          "default": "left",
+          "label": "t:global.alignment.text"
         }
       ]
     }
