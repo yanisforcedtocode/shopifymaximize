@@ -1,0 +1,87 @@
+{%- comment -%}
+  moobi-personalized-collection
+  Helper for assets/script--personalizedCollections.js. Only used through the Section
+  Rendering API (no presets, never added to a template).
+
+  1) Product lookup by id — on the search page:
+       /search?type=product&q=id:111 OR id:222&section_id=moobi-personalized-collection
+     → <script type="application/json" data-moobi-products>[{ id, handle, title, vendor, type, tags }]</script>
+
+  2) Product cards for any collection — on the collection page:
+       /collections/{handle}?section_id=moobi-personalized-collection
+     → <div data-moobi-collection-cards> with one [data-moobi-card] per product,
+       rendered with the same 'product-card' snippet as snippets/featured-collection.liquid.
+       Card options come from this section's schema defaults (Section Rendering can't
+       pass the calling section's block settings) — keep them in line with the
+       featured-collections blocks.
+{%- endcomment -%}
+{%- if request.page_type == 'search' -%}
+  {%- assign moobi_sep = '' -%}
+  <script type="application/json" data-moobi-products>
+    [
+    {%- for item in search.results -%}
+      {%- if item.object_type == 'product' -%}
+        {{- moobi_sep -}}{"id":{{ item.id | json }},"handle":{{ item.handle | json }},"title":{{ item.title | json }},"vendor":{{ item.vendor | json }},"type":{{ item.type | json }},"tags":{{ item.tags | json }}}
+        {%- assign moobi_sep = ',' -%}
+      {%- endif -%}
+    {%- endfor -%}
+    ]
+  </script>
+{%- elsif request.page_type == 'collection' -%}
+  {%- liquid
+    assign disable_badges = false
+    if section.settings.show_label_badges == false
+      assign disable_badges = true
+    endif
+  -%}
+  <div
+    data-moobi-collection-cards
+    data-collection-handle="{{ collection.handle | escape }}"
+    data-collection-title="{{ collection.title | escape }}"
+    data-collection-url="{{ collection.url }}"
+    data-collection-image="{% if collection.featured_image %}{{ collection.featured_image | image_url: width: 80 }}{% endif %}"
+  >
+    {%- for product in collection.products limit: 24 -%}
+      {%- assign index_param = forloop.index -%}
+      <div data-moobi-card>
+        {% render 'product-card',
+          product: product,
+          show_vendor: section.settings.show_vendor,
+          show_rating: section.settings.show_product_rating,
+          section_id: section.id,
+          class_slide: 'h-auto',
+          columns_desktop: section.settings.columns_desktop,
+          column_mobile: section.settings.columns_mobile,
+          index: forloop.index,
+          list_name: collection.title,
+          collection: collection,
+          enable_desktop_slider: true,
+          show_quickview: section.settings.show_quickview,
+          index_param: index_param,
+          disable_badges: disable_badges
+        %}
+      </div>
+    {%- endfor -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Personalized cards",
+  "settings": [
+    { "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": true },
+    { "type": "checkbox", "id": "show_product_rating", "label": "Show product rating", "default": false },
+    { "type": "checkbox", "id": "show_quickview", "label": "Show quick view", "default": true },
+    { "type": "checkbox", "id": "show_label_badges", "label": "Show label badges", "default": true },
+    { "type": "range", "id": "columns_desktop", "min": 1, "max": 6, "step": 1, "label": "Columns (desktop)", "default": 4 },
+    { "type": "select", "id": "columns_mobile", "label": "Columns (mobile)", "default": "2", "options": [{ "value": "1", "label": "1" }, { "value": "2", "label": "2" }] },
+    {
+      "type": "select", "id": "section_width", "label": "Section width", "default": "page-width",
+      "options": [
+        { "value": "page-width", "label": "Page width" },
+        { "value": "full-width", "label": "Full width" }
+      ]
+    }
+  ]
+}
+{% endschema %}

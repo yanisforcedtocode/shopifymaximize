@@ -3684,6 +3684,7 @@
         "collection_yDCaRr"
       ],
       "settings": {
+        "enable_personalized_collection": true,
         "subheading": "Subheading",
         "heading": "Featured collections",
         "heading_size": "medium",

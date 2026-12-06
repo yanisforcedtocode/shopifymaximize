@@ -57,7 +57,9 @@ class ExtendedTypesenseClient {
         this.searchProductsColZH01 = (options) => __awaiter(this, void 0, void 0, function* () {
             return this.searchCollection(options, "shopify_products_zh_01");
         });
-        this.client = ExtendedTypesenseClient.createClient();
+        // Pages that only need `config` (e.g. script--personalizedCollections) don't load
+        // typesense.min.js — stay quiet here; getClient() warns on first real use.
+        this.client = typeof Typesense !== 'undefined' ? ExtendedTypesenseClient.createClient() : null;
     }
 }
 ExtendedTypesenseClient.config = {

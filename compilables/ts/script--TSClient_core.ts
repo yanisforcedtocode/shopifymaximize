@@ -126,7 +126,9 @@ class ExtendedTypesenseClient {
   public client: TypesenseSearchClient | null = null
 
   constructor() {
-    this.client = ExtendedTypesenseClient.createClient()
+    // Pages that only need `config` (e.g. script--personalizedCollections) don't load
+    // typesense.min.js — stay quiet here; getClient() warns on first real use.
+    this.client = typeof Typesense !== 'undefined' ? ExtendedTypesenseClient.createClient() : null
   }
 
   private static createClient = (): TypesenseSearchClient | null => {

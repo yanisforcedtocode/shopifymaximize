@@ -106,7 +106,15 @@
   class="block section--{{ section.id }} bg-cover bg-center relative {{ section.settings.section_width }} rounded-corners-container color-{{ section.settings.color_scheme_light.id }} dark-color-{{ section.settings.color_scheme_dark.id }}"
   data-section-id="{{ section.id }}"
   data-default-view-all-link="{{ first_block.settings.collection.url | default: '' }}"
+  {%- comment -%} Homepage only — script--personalizedCollections.js is loaded only there (snippets/background-functions.liquid) {%- endcomment -%}
+  {%- if section.settings.enable_personalized_collection and template.name == 'index' %}
+    data-personalize
+    data-tsclient-src="{{ 'script--TSClient_core.js' | asset_url }}"
+  {%- endif %}
 >
+  {%- if section.settings.enable_personalized_collection and template.name == 'index' -%}
+    {%- render 'moobi-personalized-collection-bootstrap' -%}
+  {%- endif -%}
   {% if section.settings.background_image != blank or section.settings.background_image_mobile != blank %}
     <div class="inset-0 absolute">
       {% render 'media',
@@ -1169,6 +1177,17 @@
       "type": "checkbox",
       "id": "show_border_around_timer",
       "label": "t:featured_collections.settings.countdown.show_border"
+    },
+    {
+      "type": "header",
+      "content": "Personalization"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_personalized_collection",
+      "label": "Personalize collections",
+      "info": "Replaces the tabs with the smart collections most related to the tags of the visitor's most-viewed products (Typesense smartCollections_vec). Tabs without a result keep the configured collection.",
+      "default": false
     },
     {
       "type": "header",

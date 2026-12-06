@@ -1,0 +1,82 @@
+{%- comment -%}
+  [CUSTOM] Personalised tabs for <custom-collections> — placeholder styles + pre-paint bootstrap.
+  Rendered as the FIRST child of <custom-collections data-personalize> in sections/featured-collections.liquid
+  (document.currentScript.parentElement must be the <custom-collections> element).
+  Logic: compilables/ts/script--personalizedCollections.ts (loaded from snippets/background-functions.liquid).
+{%- endcomment -%}
+{%- style -%}
+  @keyframes moobi-cc-pulse { from { opacity: 0.45; } to { opacity: 1; } }
+
+  /* Tab labels (collection titles) — every tab may be replaced */
+  custom-collections.moobi-cc--loading-tab .collection-title {
+    pointer-events: none;
+  }
+  custom-collections.moobi-cc--loading-tab .collection-title .moobi-cc__tab-label {
+    color: transparent !important;
+    border-radius: 4px;
+    background: rgb(var(--color-text-no-alpha) / 0.1);
+    animation: moobi-cc-pulse 0.9s ease-in-out infinite alternate;
+  }
+  custom-collections.moobi-cc--loading-tab .collection-title img {
+    opacity: 0;
+  }
+  custom-collections.moobi-cc--loading-tab .collection__view-all {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  /* Product cards keep their real size (content hidden) so nothing jumps on swap */
+  custom-collections.moobi-cc--loading-cards .feature-collection__item {
+    position: relative;
+  }
+  custom-collections.moobi-cc--loading-cards .feature-collection__item * {
+    visibility: hidden !important;
+  }
+  custom-collections.moobi-cc--loading-cards .feature-collection__item::before,
+  custom-collections.moobi-cc--loading-cards .feature-collection__item::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    pointer-events: none;
+    animation: moobi-cc-pulse 0.9s ease-in-out infinite alternate;
+  }
+  /* image block */
+  custom-collections.moobi-cc--loading-cards .feature-collection__item::before {
+    top: 0;
+    right: 0;
+    bottom: 84px;
+    border-radius: var(--rounded-corners, 6px);
+    background: rgb(var(--color-text-no-alpha) / 0.08);
+  }
+  /* title + price lines */
+  custom-collections.moobi-cc--loading-cards .feature-collection__item::after {
+    bottom: 12px;
+    width: 80%;
+    height: 60px;
+    background:
+      linear-gradient(rgb(var(--color-text-no-alpha) / 0.08), rgb(var(--color-text-no-alpha) / 0.08)) 0 0 / 100% 14px no-repeat,
+      linear-gradient(rgb(var(--color-text-no-alpha) / 0.08), rgb(var(--color-text-no-alpha) / 0.08)) 0 23px / 70% 14px no-repeat,
+      linear-gradient(rgb(var(--color-text-no-alpha) / 0.08), rgb(var(--color-text-no-alpha) / 0.08)) 0 46px / 40% 14px no-repeat;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    custom-collections.moobi-cc--loading-tab .moobi-cc__tab-label,
+    custom-collections.moobi-cc--loading-cards .feature-collection__item::before,
+    custom-collections.moobi-cc--loading-cards .feature-collection__item::after {
+      animation: none;
+    }
+  }
+{%- endstyle -%}
+<script>
+  (function (el) {
+    try {
+      if (!el || (window.Shopify && window.Shopify.designMode)) return;
+      var tracked = JSON.parse(localStorage.getItem('shopify_product_tracking') || '[]');
+      if (!Array.isArray(tracked) || !tracked.length) return;
+      el.classList.add('moobi-cc--loading-tab', 'moobi-cc--loading-cards');
+      // Safety net if script--personalizedCollections.js never runs.
+      setTimeout(function () {
+        if (!el.dataset.personalizeState) el.classList.remove('moobi-cc--loading-tab', 'moobi-cc--loading-cards');
+      }, 10000);
+    } catch (e) {}
+  })(document.currentScript && document.currentScript.parentElement);
+</script>

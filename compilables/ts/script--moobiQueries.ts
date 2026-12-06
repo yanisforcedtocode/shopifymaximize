@@ -426,5 +426,5 @@ class MoobiQueries {
 }
 
 // const moobiQueries = new MoobiQueries('https://moobiwashrepairnavi.df.r.appspot.com')
-// const moobiQueries = new MoobiQueries(MoobiQueries.localHost)
-const moobiQueries = new MoobiQueries(MoobiQueries.cloudHost)
+const moobiQueries = new MoobiQueries(MoobiQueries.localHost)
+// const moobiQueries = new MoobiQueries(MoobiQueries.cloudHost)

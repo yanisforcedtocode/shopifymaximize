@@ -200,5 +200,5 @@ class MoobiQueries {
 MoobiQueries.localHost = "http://127.0.0.1:3000";
 MoobiQueries.cloudHost = "https://moobinavi-sg.as.r.appspot.com";
 // const moobiQueries = new MoobiQueries('https://moobiwashrepairnavi.df.r.appspot.com')
-// const moobiQueries = new MoobiQueries(MoobiQueries.localHost)
-const moobiQueries = new MoobiQueries(MoobiQueries.cloudHost);
+const moobiQueries = new MoobiQueries(MoobiQueries.localHost);
+// const moobiQueries = new MoobiQueries(MoobiQueries.cloudHost)
