@@ -207,6 +207,24 @@
               </div>
             </div>
           {%- when 'faq' -%}
+            {%- liquid
+                # faq_metafield is either a key ("custom.faq") or, when a dynamic source is
+                # connected, the metafield text itself — pass the text through unchanged.
+                assign faq_source = block.settings.faq_metafield
+                unless faq_source contains 'Question' or faq_source contains '[['
+                  assign faq_source = '[[' | append: faq_source | append: ']]'
+                endunless
+            -%}
+            {%- comment -%} [CUSTOM] Render the table first; skip the whole FAQ block (heading included) when the metafield has no Q&A item. {%- endcomment -%}
+            {%- capture faq_table -%}
+              {% render "product-faq-table",
+                    product: product,
+                    current_variant: product.selected_or_first_available_variant,
+                    text_empty: block.settings.text_empty_fields,
+                    right_label_of_row: faq_source
+                  %}
+            {%- endcapture -%}
+            {%- if faq_table contains 'product-faq-table__row' -%}
             <div class="product-details__specifications" {{ block.shopify_attributes }}>
               {% if block.settings.heading != blank or block.settings.text != blank %}
                 <div 
@@ -223,23 +241,12 @@
                   {% endif %}
                 </div>
               {% endif %}
-              {% liquid
-                # faq_metafield is either a key ("custom.faq") or, when a dynamic source is
-                # connected, the metafield text itself — pass the text through unchanged.
-                assign faq_source = block.settings.faq_metafield
-                unless faq_source contains 'Question' or faq_source contains '[['
-                  assign faq_source = '[[' | append: faq_source | append: ']]'
-                endunless
-              %}
               <div class="product-details__faq-table-wrapper anm-fade-element" data-fade-on-intersect>
-                {% render "product-faq-table",
-                  product: product,
-                  current_variant: product.selected_or_first_available_variant,
-                  text_empty: block.settings.text_empty_fields,
-                  right_label_of_row: faq_source
-                %}
+                {{ faq_table }}
               </div>
             </div>
+
+            {%- endif -%}
 
           {%- when 'rich_text' -%}
             <div class="product-details__richtext" 
