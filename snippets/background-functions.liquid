@@ -17,6 +17,15 @@
 <script src="{{ 'productTracking.js' | asset_url }}" defer></script>
 
 {%- comment -%}
+  [CUSTOM] MOOBI shared helpers + backend queries. Order matters (both deferred, executed in order):
+  script--moobiObjects.js (MoobiUtilities, shared types) -> script--moobiQueries.js (global `moobiQueries`).
+  Sources: compilables/ts/script--moobiObjects.ts, compilables/ts/script--moobiQueries.ts
+  script--moobiElements.js is legacy (old theme DOM) and intentionally NOT loaded.
+{%- endcomment -%}
+<script src="{{ 'script--moobiObjects.js' | asset_url }}" defer></script>
+<script src="{{ 'script--moobiQueries.js' | asset_url }}" defer></script>
+
+{%- comment -%}
   ==============================================================================
   <<<<<<<<<<<<<<<<<<<<< [CUSTOM CODE END — NON-VANILLA] >>>>>>>>>>>>>>>>>>>>>>>>
   ==============================================================================

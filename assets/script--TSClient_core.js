@@ -1,0 +1,102 @@
+"use strict";
+/* =============================================================================
+ * script--TSClient_core.ts
+ * Typesense search client wrapper (global, non-module script).
+ * Requires assets/typesense.min.js (typesense-js 3.x, exposes global `Typesense`)
+ * to be loaded BEFORE this script.
+ * Exposes globals: `extendedTSClient`, `moobiTypeSenseClient`.
+ * ========================================================================== */
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+// ---------------------------------------------------------------------------
+// ExtendedTypesenseClient
+// ---------------------------------------------------------------------------
+class ExtendedTypesenseClient {
+    constructor() {
+        /** null when the Typesense library is not loaded yet; created lazily on first search. */
+        this.client = null;
+        this.getClient = () => {
+            if (!this.client)
+                this.client = ExtendedTypesenseClient.createClient();
+            return this.client;
+        };
+        /** Same as getClient, but throws a clear error when the library is missing (for direct callers). */
+        this.requireClient = () => {
+            const client = this.getClient();
+            if (!client)
+                throw new Error("[ExtendedTypesenseClient] Typesense library not loaded (assets/typesense.min.js)");
+            return client;
+        };
+        // core search function — resolves null on any error (never throws)
+        this.searchCollection = (options, collection) => __awaiter(this, void 0, void 0, function* () {
+            var _a, _b;
+            const client = this.getClient();
+            if (!client)
+                return null;
+            try {
+                const params = ExtendedTypesenseClient.getSearchParams(options);
+                return yield client.collections(collection).documents().search(params);
+            }
+            catch (error) {
+                const err = error;
+                console.warn(`[ExtendedTypesenseClient] search failed on "${collection}"`, (_a = err === null || err === void 0 ? void 0 : err.httpStatus) !== null && _a !== void 0 ? _a : '', (_b = err === null || err === void 0 ? void 0 : err.message) !== null && _b !== void 0 ? _b : err);
+                return null;
+            }
+        });
+        // collection search functions
+        this.searchArticleColZH01 = (options) => __awaiter(this, void 0, void 0, function* () {
+            return this.searchCollection(options, "shopify_articles_zh_01");
+        });
+        this.searchProductsColZH01 = (options) => __awaiter(this, void 0, void 0, function* () {
+            return this.searchCollection(options, "shopify_products_zh_01");
+        });
+        this.client = ExtendedTypesenseClient.createClient();
+    }
+}
+ExtendedTypesenseClient.config = {
+    nodes: [{
+            host: '2y9h70d3prw6uv8jp-1.a1.typesense.net',
+            port: '443',
+            protocol: 'https'
+        }],
+    // search-only key
+    apiKey: 'itq7jicFo1XypYg2paZKPQx0qxJFgbG6',
+    connectionTimeoutSeconds: 2
+};
+ExtendedTypesenseClient.createClient = () => {
+    if (typeof Typesense === 'undefined' || !(Typesense === null || Typesense === void 0 ? void 0 : Typesense.SearchClient)) {
+        console.warn('[ExtendedTypesenseClient] Typesense library not loaded (assets/typesense.min.js)');
+        return null;
+    }
+    return new Typesense.SearchClient(ExtendedTypesenseClient.config);
+};
+// create search params
+ExtendedTypesenseClient.getSearchParams = (options) => {
+    const filterString = options.filterBy && options.filterString ? `${options.filterBy}:${options.filterString}` : '';
+    return {
+        q: options.q,
+        query_by: options.qby,
+        sort_by: '_text_match:desc',
+        facet_by: options.facetby || "",
+        max_facet_values: 50,
+        filter_by: filterString,
+        per_page: options.perPage || 50,
+        page: options.pageNo || 1
+    };
+};
+const extendedTSClient = new ExtendedTypesenseClient();
+/**
+ * Direct client access (used by e.g. script--wiperSearchGzox.ts). Never null: it delegates to the
+ * real SearchClient, created lazily, so it also works if typesense.min.js loads after this script.
+ * Throws (inside the caller's await) when the library is not loaded.
+ */
+const moobiTypeSenseClient = {
+    collections: (collectionName) => extendedTSClient.requireClient().collections(collectionName)
+};

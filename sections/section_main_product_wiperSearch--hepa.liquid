@@ -7,6 +7,13 @@
   </div>
   <div class="product_main_section_standard" id="wiperSearch_section" data-sectionid="{{ section.id }}">
     <h2 class = "h3main">尋找你的水撥</h2>
+    {%- comment -%}
+      Wiper search: Typesense lib -> Typesense client -> master controller -> one instance (deferred, run in order).
+      MoobiUtilities / moobiQueries come from snippets/background-functions.liquid.
+    {%- endcomment -%}
+    <script defer="defer" src="{{ 'typesense.min.js' | asset_url }}"></script>
+    <script defer="defer" src="{{ 'script--TSClient_core.js' | asset_url }}"></script>
+    <script defer="defer" src="{{ 'script--wiperSearch.js' | asset_url }}"></script>
     {% if product.handle == "hepa-king-silicone-coating-wiper-blades" %}
       <script defer="defer" src="{{ 'script--wiperSearchHepa.js' | asset_url }}"></script>
     {% elsif product.handle == "soft99-gzox-rain-repellent-coating-wiper-blades" %}
@@ -14,7 +21,7 @@
     {% elsif article.handle == 'wisdom-startup/windscreen_wiper_blade_change_001' %}
       <script defer="defer" src="{{ 'script--wiperSearchGzox.js' | asset_url }}"></script>
     {% else %}
-      <script defer="defer" src="{{ 'script--wiperSearch.js' | asset_url }}"></script>
+      <script defer="defer" src="{{ 'script--wiperSearch3M.js' | asset_url }}"></script>
     {% endif %}
     {{ 'style-main_product_wiperSearch.css' | asset_url | stylesheet_tag }}
     <div class="wiperSearchGrid">

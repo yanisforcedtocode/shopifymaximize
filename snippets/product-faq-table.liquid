@@ -30,6 +30,10 @@
   assign source = right_label_of_row | default: ''
 
   if source contains 'Question'
+    # Dynamic sources arrive HTML-escaped (e.g. ' -> &#39;). Decode once here so the
+    # `| escape` on output is the only escape (otherwise the page shows "Meguiar&#39;s").
+    # &amp; is decoded last so a literal "&amp;#39;" stays as the text "&#39;".
+    assign source = source | replace: '&#39;', "'" | replace: '&#x27;', "'" | replace: '&quot;', '"' | replace: '&#34;', '"' | replace: '&lt;', '<' | replace: '&gt;', '>' | replace: '&amp;', '&'
     # ---- Text mode: a connected dynamic source already holds the FAQ text ----
     # (e.g. "{{ product.metafields.custom.faq | metafield_text }}" — list items joined by
     #  commas / newlines / JSON). Split on the "Question:" markers themselves.
