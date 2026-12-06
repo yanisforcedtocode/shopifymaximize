@@ -1,0 +1,14 @@
+{
+  "name": "moobi-theme-maximize",
+  "private": true,
+  "description": "MOOBI Shopify theme (Maximize) — build tooling for compilables/",
+  "scripts": {
+    "build:ts": "tsc --noEmit -p . && tsc -p .",
+    "build:scss": "sass --no-source-map --style=compressed compilables/scss:assets",
+    "watch:scss": "sass --no-source-map --style=compressed --watch compilables/scss:assets",
+    "build": "npm run build:ts && npm run build:scss"
+  },
+  "devDependencies": {
+    "sass": "^1.108.2"
+  }
+}

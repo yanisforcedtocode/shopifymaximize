@@ -26,6 +26,14 @@
 <script src="{{ 'script--moobiQueries.js' | asset_url }}" defer></script>
 
 {%- comment -%}
+  [CUSTOM] <moobi-add-to-cart> — standalone add-to-cart button (refreshes the theme cart drawer and fires
+  maximize:cart:updated). Limitations vs xProductForm are listed in the source header.
+  Sources: compilables/ts/script--moobiAddToCart.ts, compilables/scss/moobi-add-to-cart.scss
+{%- endcomment -%}
+<script src="{{ 'script--moobiAddToCart.js' | asset_url }}" defer></script>
+{{ 'moobi-add-to-cart.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
   [CUSTOM] Personalised tabs for <custom-collections data-personalize> (sections/featured-collections.liquid,
   setting "Personalize collections"). Needs moobiQueries (above); no-op on pages without such a section.
   Source: compilables/ts/script--personalizedCollections.ts. Helper: sections/moobi-personalized-collection.liquid

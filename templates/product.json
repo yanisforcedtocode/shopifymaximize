@@ -166,6 +166,10 @@
         "mobile_direction": "col",
         "background_media": "image",
         "overlay_opacity": 10,
+        "desktop_aspect_ratio": "none",
+        "desktop_aspect_ratio_custom": "",
+        "mobile_aspect_ratio": "none",
+        "mobile_aspect_ratio_custom": "",
         "padding_top": 20,
         "padding_bottom": 20,
         "gap": 32,
@@ -988,10 +992,14 @@
         "text_transform": "none",
         "max_columns": 4,
         "spacing": 12,
+        "desktop_aspect_ratio": "none",
+        "desktop_aspect_ratio_custom": "",
         "height_desktop": 500,
         "swipe_on_mobile": true,
         "min_columns_mobile": "1",
         "spacing_mobile": 10,
+        "mobile_aspect_ratio": "none",
+        "mobile_aspect_ratio_custom": "",
         "height_mobile": 250,
         "section_width": "full-width",
         "padding_top": 48,
@@ -1220,12 +1228,18 @@
         "color_scheme_light": "",
         "color_scheme_dark": ""
       }
+    },
+    "section_main_product_wiper_search_hepa_3tR9AK": {
+      "type": "section_main_product_wiperSearch--hepa",
+      "name": "WiperSearchWidget",
+      "settings": {}
     }
   },
   "order": [
     "media_with_text_BQfEPC",
     "main",
     "product_details_Hp67jL",
+    "section_main_product_wiper_search_hepa_3tR9AK",
     "promotion_grid_cyqx44",
     "promotional_collections_D3fiJA",
     "product_recommendations_hcJBTH"

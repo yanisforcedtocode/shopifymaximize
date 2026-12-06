@@ -23,7 +23,8 @@
     {% else %}
       <script defer="defer" src="{{ 'script--wiperSearch3M.js' | asset_url }}"></script>
     {% endif %}
-    {{ 'style-main_product_wiperSearch.css' | asset_url | stylesheet_tag }}
+    {%- comment -%} [CUSTOM] Styles: compilables/scss/product__wipersearch.scss -> assets/product__wipersearch.css (npm run build:scss) {%- endcomment -%}
+    {{ 'product__wipersearch.css' | asset_url | stylesheet_tag }}
     <div class="wiperSearchGrid">
       <div class="wiperModelQueryInput_container">
         <h2 class="h4main">車款搜尋</h2>

@@ -462,18 +462,14 @@ class WiperSearchController {
         const variant = this.findVariantBySize(wiperInfo, options.size)
         if (!variant?.id) return this.getNoAddWiperInfo("不適用")
 
-        // [LEGACY ELEMENT] <ajax-addtocartbutton> is defined in script--moobiElements.ts (old theme, not loaded).
-        const button = document.createElement('ajax-addtocartbutton')
-        button.dataset.variantid = String(variant.id)
-        button.dataset.property = options.adaptor ? JSON.stringify([{ key: "Wiper Adaptor", value: options.adaptor }]) : ''
-        button.classList.add('product-form__submit', 'button01')
-        button.innerHTML = `<span>加入購物車</span>
-        <div class="loading-overlay__spinner hidden">
-          <svg aria-hidden="true" focusable="false" role="presentation" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
-            <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
-          </svg>
-        </div>`
-        return button
+        // <moobi-add-to-cart> (script--moobiAddToCart.ts): adds via cart/add.js, refreshes the theme's cart
+        // drawer / bubble and fires CART_EVENT.cartUpdate. Closes this overlay so the drawer is visible.
+        return MoobiAddToCart.create({
+            variantId: variant.id,
+            properties: options.adaptor ? { 'Wiper Adaptor': options.adaptor } : undefined,
+            label: '加入購物車',
+            closeClosest: '.moobi_overLayCover'
+        })
     }
 
     getNoAddWiperInfo = (message: string): HTMLElement => {

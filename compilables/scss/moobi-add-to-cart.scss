@@ -1,0 +1,77 @@
+/* =============================================================================
+ * moobi-add-to-cart.scss  →  assets/moobi-add-to-cart.css
+ * [CUSTOM] <moobi-add-to-cart> (compilables/ts/script--moobiAddToCart.ts).
+ * The inner <button> uses the theme classes `button button-primary rounded-corners-md`
+ * (assets/buttons.css) — only loading / added / error states are styled here.
+ * ========================================================================== */
+
+moobi-add-to-cart {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.moobi-add-to-cart__button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.moobi-add-to-cart__spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: none;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: moobi-add-to-cart-spin 0.7s linear infinite;
+}
+
+moobi-add-to-cart.is-loading {
+  .moobi-add-to-cart__button:disabled {
+    opacity: 1;
+    cursor: progress;
+  }
+
+  .moobi-add-to-cart__label {
+    visibility: hidden;
+  }
+
+  .moobi-add-to-cart__spinner {
+    display: block;
+  }
+}
+
+.moobi-add-to-cart__error {
+  margin: 0;
+  color: rgb(var(--error-message-color, 220 38 38));
+  font-size: 0.75rem;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+@keyframes moobi-add-to-cart-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moobi-add-to-cart__spinner {
+    animation-duration: 2s;
+  }
+}
