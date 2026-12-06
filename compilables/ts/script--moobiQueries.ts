@@ -215,12 +215,34 @@ type MoobiQueryParams = Record<string, string | number>
 // ---------------------------------------------------------------------------
 
 class MoobiQueries {
+    /** Primary moobinavi host — every backend URL is built against it, then re-targeted per attempt. */
     hostName: string
+    /** Hosts tried in order when the primary is blocked / down (see requestJson). */
+    fallbackHosts: string[]
     static localHost = "http://127.0.0.1:3000"
     static cloudHost = "https://moobinavi-sg.as.r.appspot.com"
+    /** sessionStorage key remembering the last host that answered, so later calls try it first. */
+    static ACTIVE_HOST_KEY = 'moobiQueries.activeHost'
+    /** Per-attempt timeout for backend calls (a hanging host must not block the fallback). */
+    static REQUEST_TIMEOUT_MS = 10000
 
-    constructor(hostname: string) {
-        this.hostName = hostname.replace(/\/+$/, '')
+    constructor(hostname: string, fallbackHosts: string[] = []) {
+        this.hostName = MoobiQueries.normalizeHost(hostname)
+        this.fallbackHosts = fallbackHosts.map(MoobiQueries.normalizeHost).filter((h) => h && h !== this.hostName)
+    }
+
+    private static normalizeHost = (host: string): string => host.replace(/\/+$/, '')
+
+    /**
+     * The local dev server is only a valid fallback on development / preview themes or on
+     * the local dev URL. On the published theme a request to 127.0.0.1 is useless for real
+     * visitors and newer Chrome versions show them a "local network access" permission prompt.
+     */
+    static isDevContext = (): boolean => {
+        const host = window.location.hostname
+        if (host === '127.0.0.1' || host === 'localhost') return true
+        const role = (window as any).Shopify?.theme?.role
+        return typeof role === 'string' && role !== 'main'
     }
 
     // ----------------------------- internals ------------------------------
@@ -235,19 +257,67 @@ class MoobiQueries {
         return `${host}${path}${query ? `?${query}` : ''}`
     }
 
-    /**
-     * fetch + JSON.parse. Never throws: on any error it logs and resolves to `fallback`.
-     * The body is parsed regardless of HTTP status (callers rely on Shopify 4xx JSON bodies).
-     */
-    private requestJson = async <T, F>(label: string, url: string, init: RequestInit, fallback: F): Promise<T | F> => {
+    /** Backend hosts in try order: the last host that worked (this session) first, then primary, then fallbacks. */
+    private hostOrder = (): string[] => {
+        const hosts = [this.hostName, ...this.fallbackHosts]
+        let active: string | null = null
+        try { active = sessionStorage.getItem(MoobiQueries.ACTIVE_HOST_KEY) } catch { /* storage disabled */ }
+        return active && hosts.includes(active) ? [active, ...hosts.filter((h) => h !== active)] : hosts
+    }
+
+    private rememberHost = (host: string): void => {
+        try { sessionStorage.setItem(MoobiQueries.ACTIVE_HOST_KEY, host) } catch { /* storage disabled */ }
+    }
+
+    /** One fetch + JSON.parse. Throws on network/CORS errors, timeouts, 5xx and non-JSON bodies. */
+    private fetchJsonOnce = async <T>(url: string, init: RequestInit, timeoutMs?: number): Promise<T> => {
+        const controller = timeoutMs ? new AbortController() : null
+        const timer = controller ? window.setTimeout(() => controller.abort(), timeoutMs) : undefined
         try {
-            const response = await fetch(url, init)
+            const response = await fetch(url, controller ? { ...init, signal: controller.signal } : init)
+            if (timeoutMs && response.status >= 500) throw new Error(`HTTP ${response.status}`)
             const text = await response.text()
             return JSON.parse(text) as T
-        } catch (err) {
-            console.warn(`[MoobiQueries.${label}] request failed`, url, err)
-            return fallback
+        } finally {
+            window.clearTimeout(timer)
         }
+    }
+
+    /**
+     * fetch + JSON.parse. Never throws: on any error it logs and resolves to `fallback`.
+     * The body is parsed regardless of HTTP 4xx status (callers rely on Shopify 4xx JSON bodies).
+     *
+     * moobinavi backend URLs (built on `hostName`) are tried on every host from hostOrder():
+     * if the live service is blocked (CORS), unreachable, times out, answers 5xx or returns
+     * non-JSON, the same path is retried on the next host (e.g. the local dev server).
+     * The host that answers is remembered for the rest of the session.
+     * Shopify storefront URLs (relative) are fetched once, exactly as before.
+     */
+    private requestJson = async <T, F>(label: string, url: string, init: RequestInit, fallback: F): Promise<T | F> => {
+        const isBackend = url.startsWith(this.hostName + '/')
+        if (!isBackend) {
+            try {
+                return await this.fetchJsonOnce<T>(url, init)
+            } catch (err) {
+                console.warn(`[MoobiQueries.${label}] request failed`, url, err)
+                return fallback
+            }
+        }
+
+        const path = url.slice(this.hostName.length)
+        const hosts = this.hostOrder()
+        for (let i = 0; i < hosts.length; i++) {
+            try {
+                const data = await this.fetchJsonOnce<T>(hosts[i] + path, init, MoobiQueries.REQUEST_TIMEOUT_MS)
+                if (hosts[i] !== this.hostName) console.info(`[MoobiQueries.${label}] answered by fallback host ${hosts[i]}`)
+                this.rememberHost(hosts[i])
+                return data
+            } catch (err) {
+                const next = hosts[i + 1]
+                console.warn(`[MoobiQueries.${label}] ${hosts[i]} failed${next ? ` — trying ${next}` : ''}`, err)
+            }
+        }
+        return fallback
     }
 
     private getJson = <T, F>(label: string, url: string, fallback: F, redirect: RequestRedirect = 'manual'): Promise<T | F> => {
@@ -426,5 +496,8 @@ class MoobiQueries {
 }
 
 // const moobiQueries = new MoobiQueries('https://moobiwashrepairnavi.df.r.appspot.com')
-const moobiQueries = new MoobiQueries(MoobiQueries.localHost)
-// const moobiQueries = new MoobiQueries(MoobiQueries.cloudHost)
+// Live service first; the local dev server is a fallback on development/preview themes only.
+const moobiQueries = new MoobiQueries(
+    MoobiQueries.cloudHost,
+    MoobiQueries.isDevContext() ? [MoobiQueries.localHost] : []
+)

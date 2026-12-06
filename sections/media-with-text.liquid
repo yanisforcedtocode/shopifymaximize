@@ -7,7 +7,26 @@
     assign class_rounded_corners = 'rounded-corners-container'
   endunless  
 %}
+{%- comment -%} [CUSTOM] fixed aspect ratios (snippets/moobi-aspect-ratio.liquid) — a minimum: content taller than the ratio still grows the section {%- endcomment -%}
+{%- capture moobi_ar_desktop -%}{% render 'moobi-aspect-ratio', preset: section.settings.desktop_aspect_ratio, custom: section.settings.desktop_aspect_ratio_custom %}{%- endcapture -%}
+{%- capture moobi_ar_mobile -%}{% render 'moobi-aspect-ratio', preset: section.settings.mobile_aspect_ratio, custom: section.settings.mobile_aspect_ratio_custom %}{%- endcapture -%}
+{%- assign moobi_ar_desktop = moobi_ar_desktop | strip -%}
+{%- assign moobi_ar_mobile = moobi_ar_mobile | strip -%}
 {% style %}
+  {%- if moobi_ar_mobile != blank %}
+    @media screen and (max-width: 767px) {
+      .media-with-text__wrapper.section--{{ section.id }} {
+        aspect-ratio: {{ moobi_ar_mobile }};
+      }
+    }
+  {%- endif %}
+  {%- if moobi_ar_desktop != blank %}
+    @media screen and (min-width: 768px) {
+      .media-with-text__wrapper.section--{{ section.id }} {
+        aspect-ratio: {{ moobi_ar_desktop }};
+      }
+    }
+  {%- endif %}
   .section--{{ section.id }} {
     padding-top: calc({{ section.settings.padding_top }}px * var(--mobile-padding-ratio));
     padding-bottom: calc({{ section.settings.padding_bottom }}px * var(--mobile-padding-ratio));
@@ -219,6 +238,164 @@
       "label": "t:global.overlay.overlay_opacity",
       "default": 20,
       "visible_if": "{{ section.settings.background_media != 'none' }}"
+    },
+    {
+      "type": "header",
+      "content": "Aspect ratio"
+    },
+    {
+      "type": "select",
+      "id": "desktop_aspect_ratio",
+      "label": "Desktop aspect ratio",
+      "options": [
+        {
+          "value": "none",
+          "label": "Fit content"
+        },
+        {
+          "value": "1/1",
+          "label": "1:1 Square"
+        },
+        {
+          "value": "4/5",
+          "label": "4:5 Portrait"
+        },
+        {
+          "value": "3/4",
+          "label": "3:4 Portrait"
+        },
+        {
+          "value": "2/3",
+          "label": "2:3 Portrait"
+        },
+        {
+          "value": "9/16",
+          "label": "9:16 Portrait"
+        },
+        {
+          "value": "4/3",
+          "label": "4:3"
+        },
+        {
+          "value": "3/2",
+          "label": "3:2"
+        },
+        {
+          "value": "16/9",
+          "label": "16:9"
+        },
+        {
+          "value": "2/1",
+          "label": "2:1"
+        },
+        {
+          "value": "21/9",
+          "label": "21:9"
+        },
+        {
+          "value": "3/1",
+          "label": "3:1"
+        },
+        {
+          "value": "4/1",
+          "label": "4:1"
+        },
+        {
+          "value": "5/1",
+          "label": "5:1"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "none",
+      "info": "Minimum width:height of the section (content can make it taller)."
+    },
+    {
+      "type": "text",
+      "id": "desktop_aspect_ratio_custom",
+      "label": "Desktop aspect ratio (custom)",
+      "placeholder": "1920/393",
+      "info": "Width/height, e.g. 1920/393, 1920:393 or 4.88",
+      "visible_if": "{{ section.settings.desktop_aspect_ratio == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "mobile_aspect_ratio",
+      "label": "Mobile aspect ratio",
+      "options": [
+        {
+          "value": "none",
+          "label": "Fit content"
+        },
+        {
+          "value": "1/1",
+          "label": "1:1 Square"
+        },
+        {
+          "value": "4/5",
+          "label": "4:5 Portrait"
+        },
+        {
+          "value": "3/4",
+          "label": "3:4 Portrait"
+        },
+        {
+          "value": "2/3",
+          "label": "2:3 Portrait"
+        },
+        {
+          "value": "9/16",
+          "label": "9:16 Portrait"
+        },
+        {
+          "value": "4/3",
+          "label": "4:3"
+        },
+        {
+          "value": "3/2",
+          "label": "3:2"
+        },
+        {
+          "value": "16/9",
+          "label": "16:9"
+        },
+        {
+          "value": "2/1",
+          "label": "2:1"
+        },
+        {
+          "value": "21/9",
+          "label": "21:9"
+        },
+        {
+          "value": "3/1",
+          "label": "3:1"
+        },
+        {
+          "value": "4/1",
+          "label": "4:1"
+        },
+        {
+          "value": "5/1",
+          "label": "5:1"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "none",
+      "info": "Minimum width:height of the section (content can make it taller)."
+    },
+    {
+      "type": "text",
+      "id": "mobile_aspect_ratio_custom",
+      "label": "Mobile aspect ratio (custom)",
+      "placeholder": "1920/393",
+      "info": "Width/height, e.g. 1920/393, 1920:393 or 4.88",
+      "visible_if": "{{ section.settings.mobile_aspect_ratio == 'custom' }}"
     },
     {
       "type": "header",

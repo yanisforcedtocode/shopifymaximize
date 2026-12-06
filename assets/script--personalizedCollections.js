@@ -275,11 +275,23 @@ class PersonalizedCollectionSection {
         this.root = root;
         this.recommender = recommender;
         this.settled = false;
+        /** Live wrapper / tab count seen at start — a different node or count later means the section was re-rendered. */
+        this.initialWrapper = null;
+        this.initialTabCount = 0;
         this.run = () => __awaiter(this, void 0, void 0, function* () {
+            var _a;
             if (!this.sectionId || !PersonalizedCollectionRecommender.hasTrackingData()) {
                 this.finish('no tracking data');
                 return;
             }
+            // Check the live markup before showing placeholders — never personalise half a section.
+            const markupProblem = this.checkLiveMarkup(this.tabCount());
+            if (markupProblem) {
+                this.finish(markupProblem);
+                return;
+            }
+            this.initialWrapper = this.wrapper();
+            this.initialTabCount = this.tabs().length;
             this.setLoading(true);
             this.timeoutId = window.setTimeout(() => this.finish('timeout'), PersonalizedCollectionSection.TIMEOUT_MS);
             try {
@@ -299,8 +311,7 @@ class PersonalizedCollectionSection {
                     return;
                 if (!picked.length)
                     return this.finish('related collections have no products');
-                this.apply(pristineHtml, picked);
-                this.finish();
+                this.finish((_a = this.apply(pristineHtml, picked)) !== null && _a !== void 0 ? _a : undefined);
             }
             catch (error) {
                 console.warn('[PersonalizedCollections] failed', error);
@@ -358,6 +369,41 @@ class PersonalizedCollectionSection {
         this.wrapper = () => document.getElementById(`Collections--${this.sectionId}`);
         this.tabs = () => Array.from(this.root.querySelectorAll('.collection-title[data-tab-index]'));
         this.tab = (index) => this.root.querySelector(`.collection-title[data-tab-index="${index}"]`);
+        this.tabLabel = (tab) => tab.querySelector('.moobi-cc__tab-label') || tab.querySelector(':scope > div > span');
+        /**
+         * Everything apply() touches must exist in the live DOM: the wrapper with its product list and
+         * items, and (multi-tab sections) a button + label for tabs 1..count. Returns the problem, or null.
+         */
+        this.checkLiveMarkup = (count) => {
+            const wrapper = this.wrapper();
+            if (!wrapper || !this.root.contains(wrapper))
+                return 'live wrapper missing';
+            const list = wrapper.querySelector('.feature-collection__list-items');
+            if (!list)
+                return 'live product list missing';
+            if (!list.querySelector('.feature-collection__item'))
+                return 'live product items missing';
+            if (!this.tabs().length)
+                return count === 1 ? null : 'tab buttons missing';
+            for (let i = 1; i <= count; i++) {
+                const tab = this.tab(i);
+                if (!tab)
+                    return `tab ${i} missing`;
+                if (!this.tabLabel(tab))
+                    return `tab ${i} label missing`;
+            }
+            return null;
+        };
+        /** Same checks as at start, plus: the section was not re-rendered / rebuilt while we were fetching. */
+        this.checkStillIntact = (count) => {
+            if (!this.root.isConnected)
+                return 'section removed';
+            if (this.wrapper() !== this.initialWrapper)
+                return 'section re-rendered';
+            if (this.tabs().length !== this.initialTabCount)
+                return 'tab count changed';
+            return this.checkLiveMarkup(count);
+        };
         this.readTabHandles = () => {
             const tabs = this.tabs();
             if (!tabs.length)
@@ -402,16 +448,23 @@ class PersonalizedCollectionSection {
             holder.querySelectorAll('.anm-reveal-item').forEach((el) => el.classList.remove('anm-reveal-item'));
             return holder.innerHTML;
         };
+        /**
+         * All-or-nothing: build every tab's HTML first, re-check the live DOM, then swap cards and
+         * rename tabs together. Returns a reason (nothing changed) or null (applied).
+         */
         this.apply = (pristineHtml, collections) => {
             var _a;
-            const wrapper = this.wrapper();
+            const prepared = collections.map((collection) => ({ collection, html: this.buildWrapperHtml(pristineHtml, collection) }));
+            if (prepared.some((p) => !p.html))
+                return 'unexpected tab markup';
+            const problem = this.checkStillIntact(prepared.length);
+            if (problem)
+                return problem;
+            const wrapper = this.wrapper(); // verified by checkStillIntact
             const currentTab = (_a = this.root.currentTab) !== null && _a !== void 0 ? _a : 1;
-            collections.forEach((collection, i) => {
+            prepared.forEach(({ collection, html }, i) => {
                 const tabIndex = i + 1;
-                const html = this.buildWrapperHtml(pristineHtml, collection);
-                if (!html)
-                    throw new Error('unexpected tab markup');
-                if (wrapper && currentTab === tabIndex)
+                if (currentTab === tabIndex)
                     wrapper.innerHTML = html;
                 // Pre-fill CustomCollections' tab cache so a tab click shows this content instead of
                 // fetching the default. Tab 1 before _init: _init clones the updated DOM itself.
@@ -428,6 +481,7 @@ class PersonalizedCollectionSection {
                 }
             });
             this.root.dataset.personalizedCollection = collections.map((c) => c.handle).join(',');
+            return null;
         };
         this.updateTab = (tabIndex, collection) => {
             const tab = this.tab(tabIndex);
@@ -435,7 +489,7 @@ class PersonalizedCollectionSection {
                 return;
             tab.dataset.viewAllLink = collection.url;
             tab.title = collection.title;
-            const label = tab.querySelector('.moobi-cc__tab-label') || tab.querySelector(':scope > div > span');
+            const label = this.tabLabel(tab);
             if (label)
                 label.textContent = collection.title;
             const img = tab.querySelector('img');

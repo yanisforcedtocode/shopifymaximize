@@ -13,6 +13,10 @@
     assign enable_swiper_on_mobile = true
   endif
 -%}
+{%- capture moobi_ar_desktop -%}{% render 'moobi-aspect-ratio', preset: section.settings.desktop_aspect_ratio, custom: section.settings.desktop_aspect_ratio_custom %}{%- endcapture -%}
+{%- capture moobi_ar_mobile -%}{% render 'moobi-aspect-ratio', preset: section.settings.mobile_aspect_ratio, custom: section.settings.mobile_aspect_ratio_custom %}{%- endcapture -%}
+{%- assign moobi_ar_desktop = moobi_ar_desktop | strip -%}
+{%- assign moobi_ar_mobile = moobi_ar_mobile | strip -%}
 {%- style -%}
   {% if swipe_on_mobile %}
     .cell-{{ section.id }}-1, .cell-{{ section.id }}-2, .cell-{{ section.id }}-3 {
@@ -58,6 +62,66 @@
       padding-bottom: {{ section.settings.padding_bottom }}px;
     }
   }
+  {%- comment -%}
+    [CUSTOM] Fixed tile aspect ratio: a 1×1 tile keeps width:height; bigger tiles scale with it.
+    Row height = tile width ÷ ratio, tile width from the grid's own width (container query units).
+  {%- endcomment -%}
+  {%- if moobi_ar_mobile != blank or moobi_ar_desktop != blank %}
+    .section--{{ section.id }} .promotion-grid__wrapper {
+      container-type: inline-size;
+    }
+  {%- endif %}
+  {%- if moobi_ar_mobile != blank %}
+    {%- liquid
+      assign moobi_cols_m = min_columns_mobile | at_least: 1
+      assign moobi_gaps_m = moobi_cols_m | minus: 1
+    -%}
+    @media screen and (max-width: 767px) {
+      .section--{{ section.id }} {
+        --moobi-row-h: calc((100cqw - {{ moobi_gaps_m }} * {{ section.settings.spacing_mobile }}px) / {{ moobi_cols_m }} / {{ moobi_ar_mobile }});
+      }
+      {%- if swipe_on_mobile %}
+        .section--{{ section.id }} .cell-{{ section.id }}-1,
+        .section--{{ section.id }} .cell-{{ section.id }}-2,
+        .section--{{ section.id }} .cell-{{ section.id }}-3 {
+          height: var(--moobi-row-h);
+          min-height: var(--moobi-row-h);
+        }
+      {%- else %}
+        .section--{{ section.id }} .cell-{{ section.id }}-1 {
+          height: var(--moobi-row-h);
+          min-height: var(--moobi-row-h);
+        }
+        .section--{{ section.id }} .cell-{{ section.id }}-2 {
+          min-height: calc(var(--moobi-row-h) * 2 + {{ section.settings.spacing_mobile }}px);
+        }
+        .section--{{ section.id }} .cell-{{ section.id }}-3 {
+          min-height: calc(var(--moobi-row-h) * 2 + {{ section.settings.spacing_mobile }}px);
+        }
+      {%- endif %}
+    }
+  {%- endif %}
+  {%- if moobi_ar_desktop != blank %}
+    {%- liquid
+      assign moobi_cols_d = max_columns | at_least: 1
+      assign moobi_gaps_d = moobi_cols_d | minus: 1
+    -%}
+    @media screen and (min-width: 768px) {
+      .section--{{ section.id }} {
+        --moobi-row-h: calc((100cqw - {{ moobi_gaps_d }} * {{ section.settings.spacing }}px) / {{ moobi_cols_d }} / {{ moobi_ar_desktop }});
+      }
+      .section--{{ section.id }} .cell-{{ section.id }}-1 {
+        height: var(--moobi-row-h);
+        min-height: var(--moobi-row-h);
+      }
+      .section--{{ section.id }} .cell-{{ section.id }}-2 {
+        min-height: calc(var(--moobi-row-h) * 2 + {{ section.settings.spacing }}px);
+      }
+      .section--{{ section.id }} .cell-{{ section.id }}-3 {
+        min-height: calc(var(--moobi-row-h) * 3 + {{ section.settings.spacing }}px * 2);
+      }
+    }
+  {%- endif %}
 {%- endstyle -%}
 {{ 'section-promotion-grid.css' | asset_url | stylesheet_tag }}
 
@@ -663,8 +727,86 @@
       "label": "t:global.section.block_spacing"
     },
     {
+      "type": "select",
+      "id": "desktop_aspect_ratio",
+      "label": "Desktop tile aspect ratio",
+      "options": [
+        {
+          "value": "none",
+          "label": "Use row height"
+        },
+        {
+          "value": "1/1",
+          "label": "1:1 Square"
+        },
+        {
+          "value": "4/5",
+          "label": "4:5 Portrait"
+        },
+        {
+          "value": "3/4",
+          "label": "3:4 Portrait"
+        },
+        {
+          "value": "2/3",
+          "label": "2:3 Portrait"
+        },
+        {
+          "value": "9/16",
+          "label": "9:16 Portrait"
+        },
+        {
+          "value": "4/3",
+          "label": "4:3"
+        },
+        {
+          "value": "3/2",
+          "label": "3:2"
+        },
+        {
+          "value": "16/9",
+          "label": "16:9"
+        },
+        {
+          "value": "2/1",
+          "label": "2:1"
+        },
+        {
+          "value": "21/9",
+          "label": "21:9"
+        },
+        {
+          "value": "3/1",
+          "label": "3:1"
+        },
+        {
+          "value": "4/1",
+          "label": "4:1"
+        },
+        {
+          "value": "5/1",
+          "label": "5:1"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "none",
+      "info": "Width:height of a 1×1 tile; larger tiles scale with it. Overrides the row height below."
+    },
+    {
+      "type": "text",
+      "id": "desktop_aspect_ratio_custom",
+      "label": "Desktop tile aspect ratio (custom)",
+      "placeholder": "1920/393",
+      "info": "Width/height, e.g. 1920/393, 1920:393 or 4.88",
+      "visible_if": "{{ section.settings.desktop_aspect_ratio == 'custom' }}"
+    },
+    {
       "type": "range",
       "id": "height_desktop",
+      "visible_if": "{{ section.settings.desktop_aspect_ratio == 'none' or section.settings.desktop_aspect_ratio == blank }}",
       "min": 200,
       "max": 500,
       "step": 10,
@@ -708,8 +850,86 @@
       "label": "t:global.section.block_spacing"
     },
     {
+      "type": "select",
+      "id": "mobile_aspect_ratio",
+      "label": "Mobile tile aspect ratio",
+      "options": [
+        {
+          "value": "none",
+          "label": "Use row height"
+        },
+        {
+          "value": "1/1",
+          "label": "1:1 Square"
+        },
+        {
+          "value": "4/5",
+          "label": "4:5 Portrait"
+        },
+        {
+          "value": "3/4",
+          "label": "3:4 Portrait"
+        },
+        {
+          "value": "2/3",
+          "label": "2:3 Portrait"
+        },
+        {
+          "value": "9/16",
+          "label": "9:16 Portrait"
+        },
+        {
+          "value": "4/3",
+          "label": "4:3"
+        },
+        {
+          "value": "3/2",
+          "label": "3:2"
+        },
+        {
+          "value": "16/9",
+          "label": "16:9"
+        },
+        {
+          "value": "2/1",
+          "label": "2:1"
+        },
+        {
+          "value": "21/9",
+          "label": "21:9"
+        },
+        {
+          "value": "3/1",
+          "label": "3:1"
+        },
+        {
+          "value": "4/1",
+          "label": "4:1"
+        },
+        {
+          "value": "5/1",
+          "label": "5:1"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "none",
+      "info": "Width:height of a 1×1 tile; larger tiles scale with it. Overrides the row height below."
+    },
+    {
+      "type": "text",
+      "id": "mobile_aspect_ratio_custom",
+      "label": "Mobile tile aspect ratio (custom)",
+      "placeholder": "1920/393",
+      "info": "Width/height, e.g. 1920/393, 1920:393 or 4.88",
+      "visible_if": "{{ section.settings.mobile_aspect_ratio == 'custom' }}"
+    },
+    {
       "type": "range",
       "id": "height_mobile",
+      "visible_if": "{{ section.settings.mobile_aspect_ratio == 'none' or section.settings.mobile_aspect_ratio == blank }}",
       "min": 200,
       "max": 500,
       "step": 10,

@@ -1,0 +1,30 @@
+{%- comment -%}
+  [CUSTOM] Outputs an aspect ratio (width ÷ height) as a plain number, or nothing.
+  Used by the desktop/mobile "Aspect ratio" settings added to hero-slideshow-horizontal,
+  promotion-grid, promotion-grid-randomized and media-with-text.
+
+  Accepts:
+    - preset: a select value such as "16/9", "none" or "custom"
+    - custom: free text used when preset == "custom" — "1920/393", "1920:393" or "4.88"
+
+  Usage:
+    {%- capture ratio -%}{% render 'moobi-aspect-ratio', preset: section.settings.desktop_aspect_ratio, custom: section.settings.desktop_aspect_ratio_custom %}{%- endcapture -%}
+    {%- assign ratio = ratio | strip -%}   → blank = keep the section's own height setting
+{%- endcomment -%}
+{%- liquid
+  assign moobi_ar_value = preset | default: 'none'
+  if moobi_ar_value == 'custom'
+    assign moobi_ar_value = custom | default: '' | strip | replace: ':', '/' | replace: ' ', ''
+  endif
+
+  assign moobi_ar_parts = moobi_ar_value | split: '/'
+  assign moobi_ar_w = moobi_ar_parts[0] | plus: 0.0
+  assign moobi_ar_h = 1.0
+  if moobi_ar_parts.size > 1
+    assign moobi_ar_h = moobi_ar_parts[1] | plus: 0.0
+  endif
+
+  if moobi_ar_w > 0 and moobi_ar_h > 0
+    echo moobi_ar_w | divided_by: moobi_ar_h | round: 4
+  endif
+-%}
