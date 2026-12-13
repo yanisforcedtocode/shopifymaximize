@@ -111,30 +111,6 @@ class MoobiQueries {
         this.postJson = (label, url, body, fallback, extra = {}) => {
             return this.requestJson(label, url, Object.assign({ method: 'POST', headers: { "Content-Type": "application/json" }, redirect: 'manual', body: JSON.stringify(body) }, extra), fallback);
         };
-        /** Parses `html` and returns the innerHTML of `selector`, or null when it is missing. */
-        this.getSectionInnerHTML = (html, selector) => {
-            if (typeof html !== 'string')
-                return null;
-            const elm = new DOMParser().parseFromString(html, "text/html").querySelector(selector);
-            return elm ? elm.innerHTML : null;
-        };
-        /** Re-renders the element `#divId` (which carries data-sectionid) from the Section Rendering API. */
-        this.rerenderSectionDiv = (divId) => __awaiter(this, void 0, void 0, function* () {
-            const mainDiv = document.getElementById(divId);
-            if (!mainDiv)
-                return;
-            const sectionId = mainDiv.dataset.sectionid;
-            if (!sectionId)
-                return;
-            const sectionRes = yield this.renderSection([sectionId]);
-            const sectionString = sectionRes === null || sectionRes === void 0 ? void 0 : sectionRes[sectionId];
-            if (typeof sectionString !== 'string')
-                return;
-            const sectionInnerHTML = this.getSectionInnerHTML(sectionString, `#${divId}`);
-            if (sectionInnerHTML === null)
-                return;
-            mainDiv.innerHTML = sectionInnerHTML;
-        });
         // ------------------------ moobinavi-sg backend ------------------------
         /** GET /api/v00/dynamicHP/getOnepdt — resolves `null` on error. */
         this.getPdtDetails = (handle) => __awaiter(this, void 0, void 0, function* () {
@@ -214,14 +190,6 @@ class MoobiQueries {
         this.renderSection = (sectionId) => __awaiter(this, void 0, void 0, function* () {
             const sections = sectionId.map((id) => encodeURIComponent(id)).join(',');
             return this.getJson('renderSection', `/?sections=${sections}`, undefined);
-        });
-        /** [OLD THEME DOM] Re-renders #main-cart-div. No-op when the element is absent (it is, in Maximize). */
-        this.renderMainCart = () => __awaiter(this, void 0, void 0, function* () {
-            yield this.rerenderSectionDiv('main-cart-div');
-        });
-        /** [OLD THEME DOM] Re-renders #redeemOptionsWrapper. No-op when the element is absent. */
-        this.renderMainCartMoobiPointsRedeem = () => __awaiter(this, void 0, void 0, function* () {
-            yield this.rerenderSectionDiv('redeemOptionsWrapper');
         });
         // ------------------------------ misc ----------------------------------
         /** Fetches a URL and parses it as an HTML Document. Rejects on network / non-2xx errors (unchanged behaviour). */

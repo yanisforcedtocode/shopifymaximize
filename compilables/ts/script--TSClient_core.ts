@@ -184,10 +184,6 @@ class ExtendedTypesenseClient {
   public searchArticleColZH01 = async <TDoc = any>(options: TSSearchOptions): Promise<TypesenseServerResponse<TDoc> | null> => {
     return this.searchCollection<TDoc>(options, "shopify_articles_zh_01")
   }
-
-  public searchProductsColZH01 = async <TDoc = any>(options: TSSearchOptions): Promise<TypesenseServerResponse<TDoc> | null> => {
-    return this.searchCollection<TDoc>(options, "shopify_products_zh_01")
-  }
 }
 
 const extendedTSClient = new ExtendedTypesenseClient()

@@ -2066,6 +2066,9 @@
                 {%- endif -%}
               </div>
             </collapsible-tab>
+          {%- when 'free_shipping' -%}
+            {%- comment -%} [CUSTOM] Free-shipping progress: snippets/moobi-free-shipping.liquid {%- endcomment -%}
+            {% render 'moobi-free-shipping', block: block, product: product, section_id: section.id %}
           {%- when 'estimate_delivery' -%}
             {% liquid
               assign is_out_of_stock = false
@@ -2486,10 +2489,31 @@
 {% endif %}
 
 {%- if is_product_page and enable_microdata -%}
+  {%- liquid
+    # [CUSTOM] Product JSON-LD: Shopify's structured_data, with "description" taken from the
+    # AI-generated summary (custom.genai_product_description, multi-line text) when it is set.
+    # Without it, Shopify's description (the full product description) is kept.
+    assign product_seo_json = product | structured_data
+    assign seo_description = product.metafields.custom.genai_product_description.value | strip_html | strip
+    if seo_description != blank
+      # Drop Shopify's description. Every quote inside a JSON string is escaped (\"), so the first
+      # '","' after '"description":"' is the end of the value (the next key always follows it).
+      if product_seo_json contains '"description":"'
+        assign seo_head = product_seo_json | split: '"description":"' | first
+        assign seo_tail = product_seo_json | remove_first: seo_head | remove_first: '"description":"'
+        assign seo_old_value = seo_tail | split: '","' | first
+        assign seo_tail = seo_tail | remove_first: seo_old_value | remove_first: '",'
+        assign product_seo_json = seo_head | append: seo_tail
+      endif
+      assign seo_description_json = seo_description | json
+      assign seo_description_json = '{"description":' | append: seo_description_json | append: ','
+      assign product_seo_json = product_seo_json | replace_first: '{', seo_description_json
+    endif
+  -%}
   <script
     type="application/ld+json"
     id="ProductSeo__{{ product.id }}"
   >
-    {{ product | structured_data }}
+    {{ product_seo_json }}
   </script>
 {%- endif -%}

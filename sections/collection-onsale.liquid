@@ -1,0 +1,514 @@
+{%- comment -%}
+  [CUSTOM] collection-onsale — discounted bundles and the most-discounted products of the current collection.
+
+  1) Bundle deals: scans the "Bundles collection" setting (or, when blank, collections.all) — first 250
+     products, Liquid's page cap — for bundle products (custom.product_bundle_global → product_bundle →
+     bundled_product lines). Note: this store has a real collection with the handle "all", so
+     collections.all is that collection, not every product; bundles outside it are only found through the setting. A bundle is related
+     when the bundle itself, or any of its products, is in this collection. Discount = regular total
+     (snippets/moobi-bundle-regular-total.liquid) vs the bundle's price.
+  2) Top discounts: scans this collection (first 250 products) for products whose compare-at price is above
+     the price; bundles are left out here (they are listed under 1).
+  Both lists are sorted by discount, highest first. Only available products are shown.
+  Bundles have priority: they fill "Maximum tiles" first, products only take the slots that are left.
+
+  Tiles are the theme's product cards: the discount shows in the card price (compare-at price + sale
+  label, Theme settings → Product cards → Sale label "{sale}"). Bundles get their compare-at price from the
+  bundle hook in snippets/price.liquid.
+
+  Shown on page 1 of the collection only (paginate shares the ?page= parameter with the product grid).
+  The whole section is hidden when nothing qualifies.
+{%- endcomment -%}
+{%- liquid
+  assign max_tiles = section.settings.max_tiles | plus: 0
+  assign max_bundles = section.settings.max_bundles | plus: 0
+  assign max_products = section.settings.max_products | plus: 0
+  # Discounts are compared in basis points (1% = 100)
+  assign min_discount_bp = section.settings.min_discount | times: 100
+  assign bundle_source = section.settings.bundles_collection | default: collections.all
+  assign bundle_keys = ''
+  assign product_keys = ''
+  assign on_first_page = true
+-%}
+
+{%- if collection != blank -%}
+  {%- comment -%} 1) Bundle products related to this collection {%- endcomment -%}
+  {%- if max_bundles > 0 -%}
+    {%- paginate bundle_source.products by 250 -%}
+      {%- liquid
+        if paginate.current_page != 1
+          assign on_first_page = false
+        endif
+        if on_first_page
+          for candidate in bundle_source.products
+            if candidate.available == false or candidate.metafields.custom.product_bundle_global == blank
+              continue
+            endif
+
+            assign is_related = false
+            for candidate_collection in candidate.collections
+              if candidate_collection.id == collection.id
+                assign is_related = true
+                break
+              endif
+            endfor
+            unless is_related
+              for bundle_line in candidate.metafields.custom.product_bundle_global.value.bundled_product.value
+                if bundle_line.system.type != 'bundled_product'
+                  continue
+                endif
+                assign component = bundle_line.bundled_product.value
+                if component == blank
+                  continue
+                endif
+                for component_collection in component.collections
+                  if component_collection.id == collection.id
+                    assign is_related = true
+                    break
+                  endif
+                endfor
+                if is_related
+                  break
+                endif
+              endfor
+            endunless
+            unless is_related
+              continue
+            endunless
+
+            capture regular_total
+              render 'moobi-bundle-regular-total', product: candidate
+            endcapture
+            assign regular_total = regular_total | strip | plus: 0
+            assign bundle_price = candidate.selected_or_first_available_variant.price
+            if regular_total <= bundle_price
+              continue
+            endif
+            assign discount_bp = regular_total | minus: bundle_price | times: 10000 | divided_by: regular_total
+            if discount_bp < min_discount_bp
+              continue
+            endif
+            # Sort key: fixed-width number (100000 + basis points) so text sort = numeric sort
+            assign sort_key = discount_bp | plus: 100000 | append: '|' | append: candidate.handle
+            assign bundle_keys = bundle_keys | append: sort_key | append: ','
+          endfor
+        endif
+      -%}
+    {%- endpaginate -%}
+  {%- endif -%}
+
+  {%- comment -%} 2) Most-discounted products of this collection {%- endcomment -%}
+  {%- if max_products > 0 and on_first_page -%}
+    {%- paginate collection.products by 250 -%}
+      {%- liquid
+        if paginate.current_page != 1
+          assign on_first_page = false
+        endif
+        if on_first_page
+          for candidate in collection.products
+            if candidate.available == false or candidate.metafields.custom.product_bundle_global != blank
+              continue
+            endif
+            assign candidate_variant = candidate.selected_or_first_available_variant
+            if candidate_variant.compare_at_price == blank or candidate_variant.compare_at_price <= candidate_variant.price
+              continue
+            endif
+            assign discount_bp = candidate_variant.compare_at_price | minus: candidate_variant.price | times: 10000 | divided_by: candidate_variant.compare_at_price
+            if discount_bp < min_discount_bp
+              continue
+            endif
+            assign sort_key = discount_bp | plus: 100000 | append: '|' | append: candidate.handle
+            assign product_keys = product_keys | append: sort_key | append: ','
+          endfor
+        endif
+      -%}
+    {%- endpaginate -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- liquid
+  assign sorted_bundles = bundle_keys | split: ',' | sort | reverse
+  assign sorted_products = product_keys | split: ',' | sort | reverse
+  if on_first_page == false
+    assign sorted_bundles = '' | split: ','
+    assign sorted_products = '' | split: ','
+  endif
+  # Bundles first: they take up to max_bundles (and never more than max_tiles) …
+  assign bundle_count = sorted_bundles.size
+  if bundle_count > max_bundles
+    assign bundle_count = max_bundles
+  endif
+  if bundle_count > max_tiles
+    assign bundle_count = max_tiles
+  endif
+  # … products only fill the slots that are left
+  assign product_slots = max_tiles | minus: bundle_count
+  if product_slots > max_products
+    assign product_slots = max_products
+  endif
+  assign product_count = sorted_products.size
+  if product_count > product_slots
+    assign product_count = product_slots
+  endif
+
+  assign columns_desktop = section.settings.columns_desktop | plus: 0
+  assign columns_mobile = section.settings.columns_mobile | plus: 0
+  assign disable_badges = false
+  if section.settings.show_label_badges == false
+    assign disable_badges = true
+  endif
+-%}
+
+{%- if bundle_count > 0 or product_count > 0 -%}
+  {%- style -%}
+    .section--{{ section.id }} {
+      padding-top: calc({{ section.settings.padding_top }}px * var(--mobile-padding-ratio));
+      padding-bottom: calc({{ section.settings.padding_bottom }}px * var(--mobile-padding-ratio));
+    }
+    .section--{{ section.id }} .moobi-onsale__grid {
+      display: grid;
+      grid-template-columns: repeat({{ columns_mobile }}, minmax(0, 1fr));
+      gap: {{ section.settings.spacing_mobile }}px;
+    }
+    .section--{{ section.id }} .moobi-onsale__group + .moobi-onsale__group {
+      margin-top: 2rem;
+    }
+    @media (min-width: 768px) {
+      .section--{{ section.id }} {
+        padding-top: {{ section.settings.padding_top }}px;
+        padding-bottom: {{ section.settings.padding_bottom }}px;
+      }
+      .section--{{ section.id }} .moobi-onsale__grid {
+        grid-template-columns: repeat({{ columns_desktop }}, minmax(0, 1fr));
+        gap: {{ section.settings.spacing }}px;
+      }
+    }
+  {%- endstyle -%}
+
+  {% render 'section-divider' %}
+
+  <div class="section--{{ section.id }} moobi-onsale {{ section.settings.section_width }} rounded-corners-container color-{{ section.settings.color_scheme_light }} dark-color-{{ section.settings.color_scheme_dark }}">
+    {%- if section.settings.heading != blank -%}
+      <div class="relative leading-tight heading-content-spacing">
+        <h2 class="heading-{{ section.settings.heading_size }} block text-{{ section.settings.heading_alignment }} moobi-onsale__heading">
+          {{ section.settings.heading }}
+        </h2>
+      </div>
+    {%- endif -%}
+
+    {%- if bundle_count > 0 -%}
+      <div class="moobi-onsale__group moobi-onsale__group--bundles">
+        {%- if section.settings.bundles_heading != blank -%}
+          <h3 class="h5 mb-3 moobi-onsale__subheading">{{ section.settings.bundles_heading }}</h3>
+        {%- endif -%}
+        <div class="moobi-onsale__grid anm-reveal-container">
+          {%- for sort_key in sorted_bundles limit: bundle_count -%}
+            {%- liquid
+              assign card_handle = sort_key | split: '|' | last
+              assign card_product = all_products[card_handle]
+              assign card_index = forloop.index
+              assign index_param_variable = section.index | append: card_index | plus: 0
+            -%}
+            <div class="w-full h-full moobi-onsale__item">
+              {% render 'product-card',
+                product: card_product,
+                show_vendor: section.settings.show_vendor,
+                show_rating: section.settings.show_rating,
+                section_id: section.id,
+                block_id: card_index,
+                columns_desktop: columns_desktop,
+                column_mobile: columns_mobile,
+                index: card_index,
+                enable_desktop_slider: false,
+                show_quickview: section.settings.show_quickview,
+                index_param: index_param_variable,
+                disable_badges: disable_badges
+              %}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if product_count > 0 -%}
+      <div class="moobi-onsale__group moobi-onsale__group--products">
+        {%- if section.settings.products_heading != blank -%}
+          <h3 class="h5 mb-3 moobi-onsale__subheading">{{ section.settings.products_heading }}</h3>
+        {%- endif -%}
+        <div class="moobi-onsale__grid anm-reveal-container">
+          {%- for sort_key in sorted_products limit: product_count -%}
+            {%- liquid
+              assign card_handle = sort_key | split: '|' | last
+              assign card_product = all_products[card_handle]
+              assign card_index = forloop.index | plus: bundle_count
+              assign index_param_variable = section.index | append: card_index | plus: 0
+            -%}
+            <div class="w-full h-full moobi-onsale__item">
+              {% render 'product-card',
+                product: card_product,
+                show_vendor: section.settings.show_vendor,
+                show_rating: section.settings.show_rating,
+                section_id: section.id,
+                block_id: card_index,
+                columns_desktop: columns_desktop,
+                column_mobile: columns_mobile,
+                index: card_index,
+                enable_desktop_slider: false,
+                show_quickview: section.settings.show_quickview,
+                index_param: index_param_variable,
+                disable_badges: disable_badges
+              %}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+{%- elsif request.design_mode -%}
+  <div class="page-width py-6 text-center">
+    <p>On sale: no discounted bundles or products in this collection. Preview a collection with discounts to see it.</p>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Collection on sale",
+  "tag": "section",
+  "class": "maximize-section section-collection-onsale",
+  "limit": 1,
+  "enabled_on": {
+    "templates": ["collection"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows discounted bundles related to this collection (a bundle counts when it, or one of its products, is in the collection), then the collection's most-discounted products. Uses the first 250 products of the store and of the collection. Discounts show in the product card price (sale label)."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "On sale",
+      "label": "t:global.text.heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:global.text.heading_size",
+      "options": [
+        { "value": "small", "label": "t:global.size.small" },
+        { "value": "medium", "label": "t:global.size.medium" },
+        { "value": "large", "label": "t:global.size.large" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "t:global.alignment.text",
+      "options": [
+        { "value": "left", "label": "t:global.position.left" },
+        { "value": "center", "label": "t:global.position.center" },
+        { "value": "right", "label": "t:global.position.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "max_tiles",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "default": 4,
+      "label": "Maximum tiles",
+      "info": "Bundles and products together. Bundles come first; products fill the remaining tiles"
+    },
+    {
+      "type": "header",
+      "content": "Bundles"
+    },
+    {
+      "type": "text",
+      "id": "bundles_heading",
+      "default": "Bundle deals",
+      "label": "Bundles heading"
+    },
+    {
+      "type": "collection",
+      "id": "bundles_collection",
+      "label": "Bundles collection",
+      "info": "A collection that contains your bundle products (e.g. an automated collection by tag). Blank = the store's 'all' collection. Up to 250 products are checked."
+    },
+    {
+      "type": "range",
+      "id": "max_bundles",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "default": 4,
+      "label": "Maximum bundles",
+      "info": "0 hides bundles"
+    },
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "text",
+      "id": "products_heading",
+      "default": "Top discounts",
+      "label": "Products heading"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "default": 3,
+      "label": "Maximum products",
+      "info": "Highest discount first. 0 hides products"
+    },
+    {
+      "type": "range",
+      "id": "min_discount",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "default": 1,
+      "label": "Minimum discount",
+      "info": "Applies to bundles and products"
+    },
+    {
+      "type": "header",
+      "content": "Product cards"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "default": true,
+      "label": "Show vendor"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "default": false,
+      "label": "Show rating"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quickview",
+      "default": true,
+      "label": "Show quick view"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_label_badges",
+      "default": true,
+      "label": "Show labels and badges"
+    },
+    {
+      "type": "header",
+      "content": "t:global.header.layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "label": "Columns on desktop"
+    },
+    {
+      "type": "range",
+      "id": "spacing",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 24,
+      "label": "Spacing on desktop"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2",
+      "label": "Columns on mobile"
+    },
+    {
+      "type": "range",
+      "id": "spacing_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12,
+      "label": "Spacing on mobile"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:global.section.section_width.label",
+      "options": [
+        { "label": "t:global.section.section_width.option_1", "value": "page-width" },
+        { "label": "t:global.section.section_width.option_2", "value": "full-width" },
+        { "label": "t:global.section.section_width.option_3", "value": "full-width-padded" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:global.section.top_padding",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:global.section.bottom_padding",
+      "default": 28
+    },
+    {
+      "type": "checkbox",
+      "id": "show_section_divider",
+      "label": "t:global.section.show_section_divider",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:global.header.colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme_light",
+      "default": "scheme-1",
+      "label": "t:global.colors.color_scheme_light"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme_dark",
+      "default": "scheme-2",
+      "label": "t:global.colors.color_scheme_dark"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection on sale",
+      "category": "t:global.category.products"
+    }
+  ]
+}
+{% endschema %}

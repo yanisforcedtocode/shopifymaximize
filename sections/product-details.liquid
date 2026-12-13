@@ -132,79 +132,15 @@
                   {% endif %}
                 </div>
               {% endif %}
-              {% liquid
-                assign details = blank
-                if block.settings.table_detail != blank
-                  if block.settings.table_detail contains '<li'
-                    # List metafield connected via metafield_tag, e.g. list.single_line_text_field:
-                    #   <ul class="metafield-single_line_text_field-array"><li ...>產地: 日本製</li>...</ul>
-                    # Each <li> is one row → convert to a single "table" with <br/>-separated rows.
-                    assign spec_rows = block.settings.table_detail | replace: '</li>', '@@SPEC_ROW@@' | strip_html | replace: '@@SPEC_ROW@@', '<br/>'
-                    assign details = spec_rows | split: '@@SPEC_TABLE@@'
-                  else
-                    # Rich text: each paragraph is a table, each <br> a row
-                    assign details = block.settings.table_detail | remove: '<div class="metafield-rich_text_field">' | remove: '</div>' | remove: '<p>' | split: '</p>'
-                  endif
-                endif
+              {% render 'product-specifications-table',
+                product: product,
+                table_detail: block.settings.table_detail,
+                text_empty: block.settings.text_empty_fields,
+                row_shown_by_default: block.settings.row_shown_by_default,
+                text_alignment: block.settings.text_alignment,
+                view_more_button: block.settings.view_more_button,
+                view_less_button: block.settings.view_less_button
               %}
-              <div class="product-details__specifications__table-wrapper" x-data="{ readMore: false }">
-                {% for table in details %}
-                  {%  if request.design_mode %}
-                    {% if forloop.last and table contains '<!-- END setting: ' %}
-                      {% break %}
-                    {% endif %}
-                  {% endif %}
-                  {% assign count_row = 0 %}
-                  <ul class="product-details__specifications__table">
-                    {% assign rows = table | newline_to_br | strip_newlines | replace: '<br />','<br/>' | replace: '<br/ >','<br/>' | replace: '<br>', '<br/>' | split: '<br/>' %}
-                    {% for row in rows %}
-                      {% if row != blank %}
-                        {% assign count_row = count_row | plus: 1 %}
-                        <li {% if count_row > block.settings.row_shown_by_default %} x-show="readMore" x-collapse.duration.300ms {% endif %}>
-                          <span>
-                            {% liquid
-                              # Key = text before the FIRST colon, content = everything after it
-                              # (so values containing ":" are kept intact). Full-width "：" is accepted too.
-                              assign row = row | strip | replace_first: '：', ':'
-                              assign row_split = row | split: ':'
-                              assign row_key = row_split | first
-                              assign first_char = row_key | strip | slice: 0, 1
-                              assign left_label = row_key | strip | remove_first: '-' | strip
-                              assign row_length = row_split | size
-                              assign detail_value = row | remove_first: row_key | remove_first: ':' | strip
-                            %}
-                            <p class="rte w-1/3 anm-fade-element p-break-words{% if first_char == '-' %} pl-4 rtl:pl-0 rtl:pr-4{% endif %}" data-fade-on-intersect>
-                              {{ left_label }}
-                            </p>
-                            {% if row_length > 1 %}
-                              <div class="w-2/3 rte anm-fade-element product-details__specifications__content text-left rtl:text-right p-break-words" data-fade-on-intersect>
-                                {% render 'product-metafield-table',
-                                  product: product,
-                                  current_variant: product.selected_or_first_available_variant,
-                                  text_empty: block.settings.text_empty_fields,
-                                  is_bullet_list: false,
-                                  right_label_of_row: detail_value
-                                %}
-                              </div>
-                            {% endif %}
-                          </span>
-                        </li>
-                      {% endif %}
-                    {% endfor %}
-                  </ul>
-                {% endfor %}
-                {% if count_row > block.settings.row_shown_by_default %}
-                  {% assign view_more_button = 'sections.event-calendar.view_more' | t %}
-                  {% assign view_less_button = 'sections.event-calendar.see_less' | t %}
-                  <div class="product-details__specifications__toggle text-{{ block.settings.text_alignment }}">
-                    <div class="text-link inline-block relative mt-4 mb-2" :class="readMore && 'text-link-expand'" style="font-family: inherit" @click="readMore = !readMore">
-                      <p x-text="readMore ? '{{ block.settings.view_less_button | default: view_less_button }}' : '{{ block.settings.view_more_button | default: view_more_button }}'">
-                        {{ block.settings.view_more_button | default: view_more_button }}
-                      </p>
-                    </div>
-                  </div>
-                {% endif %}
-              </div>
             </div>
           {%- when 'faq' -%}
             {%- liquid
@@ -471,6 +407,166 @@
                 {{ product_instructions_html }}
               </div>
             {% endif %}
+          {%- when 'bundle_contents' -%}
+            {%- comment -%}
+              [CUSTOM] Products inside a bundle product, from custom.product_bundle_global
+              (→ metaobject product_bundle → list of bundled_product metaobjects: bundled_product + product_count).
+              One card per line, "× N" badge when product_count > 1. Standard, tier and mixed bundles are the same.
+              Line rule (also in snippets/moobi-bundle-regular-total.liquid): a bundled_product metaobject whose
+              product exists and is not the bundle itself; product_count blank or < 1 counts as 1.
+              Renders nothing on products that are not bundles. The bundle discount is shown by the
+              price (snippets/price.liquid + snippets/moobi-bundle-regular-total.liquid), not here.
+            {%- endcomment -%}
+            {%- liquid
+              assign bundle_lines = product.metafields.custom.product_bundle_global.value.bundled_product.value
+              assign bundle_item_count = 0
+              assign bundle_unit_count = 0
+              for bundle_line in bundle_lines
+                if bundle_line.system.type != 'bundled_product'
+                  continue
+                endif
+                assign bundle_item = bundle_line.bundled_product.value
+                if bundle_item == blank or bundle_item.id == product.id
+                  continue
+                endif
+                assign bundle_line_qty = bundle_line.product_count.value | default: 1 | plus: 0
+                if bundle_line_qty < 1
+                  assign bundle_line_qty = 1
+                endif
+                assign bundle_item_count = bundle_item_count | plus: 1
+                assign bundle_unit_count = bundle_unit_count | plus: bundle_line_qty
+              endfor
+
+              # Columns are not reduced to the number of products, so 1–3 products keep their card size.
+              # Desktop: at least 4 columns → a card is at most 25% of the width.
+              assign bundle_cols_desktop = block.settings.columns_desktop | plus: 0
+              assign bundle_cols_mobile = block.settings.columns_mobile | plus: 0
+              if bundle_cols_desktop < 4
+                assign bundle_cols_desktop = 4
+              endif
+              if bundle_cols_mobile < 1
+                assign bundle_cols_mobile = 1
+              endif
+              assign bundle_vw_desktop = 100 | divided_by: bundle_cols_desktop
+              assign bundle_vw_mobile = 100 | divided_by: bundle_cols_mobile
+              assign bundle_image_sizes = '(min-width: 768px) ' | append: bundle_vw_desktop | append: 'vw, ' | append: bundle_vw_mobile | append: 'vw'
+            -%}
+            {%- if bundle_item_count > 0 -%}
+              {%- capture bundle_aspect_ratio -%}
+                {%- render 'moobi-aspect-ratio', preset: block.settings.image_aspect_ratio, custom: block.settings.image_aspect_ratio_custom -%}
+              {%- endcapture -%}
+              {%- assign bundle_aspect_ratio = bundle_aspect_ratio | strip -%}
+              {% style %}
+                .moobi-bundle--{{ block.id }} .moobi-bundle__grid {
+                  display: grid;
+                  grid-template-columns: repeat({{ bundle_cols_mobile }}, minmax(0, 1fr));
+                  gap: {{ block.settings.spacing_mobile }}px;
+                  list-style: none;
+                  margin: 0;
+                  padding: 0;
+                }
+                @media (min-width: 768px) {
+                  .moobi-bundle--{{ block.id }} .moobi-bundle__grid {
+                    grid-template-columns: repeat({{ bundle_cols_desktop }}, minmax(0, 1fr));
+                    gap: {{ block.settings.spacing }}px;
+                  }
+                }
+                .moobi-bundle--{{ block.id }} .moobi-bundle__item { gap: 0.5rem; }
+                .moobi-bundle--{{ block.id }} .moobi-bundle__media { background-color: rgba(var(--color-text-no-alpha) / 0.04); }
+                .moobi-bundle--{{ block.id }} .moobi-bundle__image {
+                  object-fit: contain;
+                  {%- if bundle_aspect_ratio == blank %} height: auto;{% endif %}
+                }
+                .moobi-bundle--{{ block.id }} .moobi-bundle__qty {
+                  position: absolute;
+                  top: 0.5rem;
+                  right: 0.5rem;
+                  padding: 0.125rem 0.625rem;
+                  border-radius: 999px;
+                  background-color: rgba(var(--color-heading));
+                  color: rgba(var(--color-background));
+                  font-weight: 600;
+                  line-height: 1.5;
+                }
+                .moobi-bundle--{{ block.id }} .moobi-bundle__title { color: rgba(var(--color-heading)); }
+                .moobi-bundle--{{ block.id }} .moobi-bundle__description { margin: 0; color: rgba(var(--color-text)); }
+                .moobi-bundle--{{ block.id }} .moobi-bundle__specs { border-top: 1px solid rgba(var(--color-text-no-alpha) / 0.12); }
+                .moobi-bundle--{{ block.id }} .moobi-bundle__specs-toggle {
+                  padding: 0.625rem 0;
+                  color: rgba(var(--color-heading));
+                  font-weight: 600;
+                  text-align: left;
+                }
+                .moobi-bundle--{{ block.id }} .moobi-bundle__specs-icon {
+                  position: relative;
+                  flex: none;
+                  width: 0.75rem;
+                  height: 0.75rem;
+                }
+                .moobi-bundle--{{ block.id }} .moobi-bundle__specs-icon::before,
+                .moobi-bundle--{{ block.id }} .moobi-bundle__specs-icon::after {
+                  content: '';
+                  position: absolute;
+                  top: 50%;
+                  left: 0;
+                  width: 100%;
+                  height: 1.5px;
+                  background-color: currentColor;
+                  transition: transform 0.2s ease;
+                }
+                .moobi-bundle--{{ block.id }} .moobi-bundle__specs-icon::after { transform: rotate(90deg); }
+                .moobi-bundle--{{ block.id }} .moobi-bundle__specs-icon.is-open::after { transform: rotate(0deg); }
+              {% endstyle %}
+              <div class="product-details__bundle moobi-bundle moobi-bundle--{{ block.id }}" {{ block.shopify_attributes }}>
+                {%- liquid
+                  # One product (e.g. A × 5) → tier heading; several products (standard or mixed) → heading
+                  assign bundle_heading = block.settings.heading
+                  if bundle_item_count == 1
+                    assign bundle_heading = block.settings.heading_tier
+                  endif
+                  assign bundle_heading = bundle_heading | replace: '{count}', bundle_unit_count
+                -%}
+                {%- if bundle_heading != blank -%}
+                  <p class="product-details__specifications__heading__title h4 anm-fade-element heading-{{ block.settings.heading_size }} block-title-size text-{{ block.settings.text_alignment }} pb-2 md:pb-4" data-fade-on-intersect>{{ bundle_heading }}</p>
+                {%- endif -%}
+                <ul class="moobi-bundle__grid" role="list">
+                  {%- for bundle_line in bundle_lines -%}
+                    {%- liquid
+                      if bundle_line.system.type != 'bundled_product'
+                        continue
+                      endif
+                      assign bundle_item = bundle_line.bundled_product.value
+                      if bundle_item == blank or bundle_item.id == product.id
+                        continue
+                      endif
+                      assign bundle_line_qty = bundle_line.product_count.value | default: 1 | plus: 0
+                      if bundle_line_qty < 1
+                        assign bundle_line_qty = 1
+                      endif
+                    -%}
+                    {% render 'moobi-bundle-item',
+                      item: bundle_item,
+                      container_id: block.id,
+                      quantity: bundle_line_qty,
+                      quantity_label: block.settings.quantity_label,
+                      aspect_ratio: bundle_aspect_ratio,
+                      image_sizes: bundle_image_sizes,
+                      description_length: block.settings.description_length,
+                      show_specs: block.settings.show_specs,
+                      specs_label: block.settings.specs_label,
+                      text_empty: block.settings.text_empty_fields
+                    %}
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- elsif request.design_mode -%}
+              <div class="product-details__bundle" {{ block.shopify_attributes }}>
+                <p>Bundle contents: shown only on products with the custom.product_bundle_global metafield. Preview a bundle product to see it.</p>
+              </div>
+            {%- endif -%}
+          {%- when 'wiper_search' -%}
+            {%- comment -%} [CUSTOM] Wiper search: snippets/moobi-wiper-search.liquid {%- endcomment -%}
+            {% render 'moobi-wiper-search', block: block, product: product, section_id: section.id %}
         {% endcase %}
       {% endfor %}
     </div>
@@ -1413,6 +1509,198 @@
           ],
           "default": "left",
           "label": "t:global.alignment.text"
+        }
+      ]
+    },
+    {
+      "type": "bundle_contents",
+      "name": "Bundle contents",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Lists the products of a bundle (custom.product_bundle_global: each line is a product and its product_count). Hidden on products that are not bundles. The bundle discount is shown by the product's price (compare-at price + sale label)."
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "What's in the bundle ({count} items)",
+          "label": "t:global.text.heading",
+          "info": "For bundles of several products (standard or mixed). {count} = total number of units"
+        },
+        {
+          "type": "text",
+          "id": "heading_tier",
+          "default": "What's in the bundle ({count}pc box set)",
+          "label": "Heading for single-product bundles",
+          "info": "For bundles of one product, e.g. A × 5. {count} = total number of units"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "t:global.text.heading_size",
+          "default": "medium",
+          "options": [
+            { "label": "t:global.size.small", "value": "small" },
+            { "label": "t:global.size.medium", "value": "medium" },
+            { "label": "t:global.size.large", "value": "large" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "options": [
+            { "value": "left", "label": "t:global.position.left" },
+            { "value": "center", "label": "t:global.position.center" },
+            { "value": "right", "label": "t:global.position.right" }
+          ],
+          "default": "left",
+          "label": "t:global.alignment.text"
+        },
+        {
+          "type": "header",
+          "content": "Products"
+        },
+        {
+          "type": "text",
+          "id": "quantity_label",
+          "default": "× {qty}",
+          "label": "Quantity badge",
+          "info": "Shown on a product whose product_count is above 1. {qty} = units"
+        },
+        {
+          "type": "select",
+          "id": "image_aspect_ratio",
+          "label": "Image aspect ratio",
+          "options": [
+            { "value": "1/1", "label": "Square (1:1)" },
+            { "value": "4/3", "label": "Landscape (4:3)" },
+            { "value": "3/4", "label": "Portrait (3:4)" },
+            { "value": "none", "label": "Image's own ratio" },
+            { "value": "custom", "label": "Custom" }
+          ],
+          "default": "1/1"
+        },
+        {
+          "type": "text",
+          "id": "image_aspect_ratio_custom",
+          "label": "Custom aspect ratio",
+          "info": "Width/height, e.g. 5/4. Used when \"Custom\" is selected",
+          "visible_if": "{{ block.settings.image_aspect_ratio == 'custom' }}"
+        },
+        {
+          "type": "range",
+          "id": "description_length",
+          "min": 0,
+          "max": 300,
+          "step": 10,
+          "unit": "chr",
+          "default": 80,
+          "label": "Description length",
+          "info": "Characters of the product description. 0 hides it"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_specs",
+          "default": true,
+          "label": "Show specifications",
+          "info": "Collapsible table from custom.genai_product_specification"
+        },
+        {
+          "type": "text",
+          "id": "specs_label",
+          "default": "Specifications",
+          "label": "Specifications toggle label",
+          "visible_if": "{{ block.settings.show_specs }}"
+        },
+        {
+          "type": "text",
+          "id": "text_empty_fields",
+          "default": "-",
+          "label": "t:comparison_overlay.settings.grid.text_empty_field",
+          "visible_if": "{{ block.settings.show_specs }}"
+        },
+        {
+          "type": "header",
+          "content": "t:global.header.layout"
+        },
+        {
+          "type": "range",
+          "id": "columns_desktop",
+          "min": 4,
+          "max": 6,
+          "step": 1,
+          "default": 4,
+          "label": "Columns on desktop",
+          "info": "At least 4, so a product card is at most 25% of the width"
+        },
+        {
+          "type": "range",
+          "id": "spacing",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "default": 24,
+          "label": "Spacing on desktop"
+        },
+        {
+          "type": "select",
+          "id": "columns_mobile",
+          "options": [
+            { "value": "1", "label": "1" },
+            { "value": "2", "label": "2" }
+          ],
+          "default": "2",
+          "label": "Columns on mobile"
+        },
+        {
+          "type": "range",
+          "id": "spacing_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "default": 12,
+          "label": "Spacing on mobile"
+        }
+      ]
+    },
+    {
+      "type": "wiper_search",
+      "name": "Wiper search",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Typesense wiper search. Shown only on the products picked below; each list loads its own search script."
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "尋找你的水撥",
+          "label": "t:global.text.heading"
+        },
+        {
+          "type": "product_list",
+          "id": "products_3m",
+          "label": "3M products",
+          "limit": 20,
+          "info": "Loads script--wiperSearch3M.js"
+        },
+        {
+          "type": "product_list",
+          "id": "products_gzox",
+          "label": "SOFT99 G'zox products",
+          "limit": 20,
+          "info": "Loads script--wiperSearchGzox.js"
+        },
+        {
+          "type": "product_list",
+          "id": "products_hepa",
+          "label": "HEPA products",
+          "limit": 20,
+          "info": "Loads script--wiperSearchHepa.js (not built yet)"
         }
       ]
     }

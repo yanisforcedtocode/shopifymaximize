@@ -181,6 +181,12 @@
     "main": {
       "type": "main-product",
       "blocks": {
+        "free_shipping_mbFree": {
+          "type": "free_shipping",
+          "settings": {
+            "show_progress": true
+          }
+        },
         "complementary_G7qPTh": {
           "type": "complementary",
           "settings": {
@@ -619,6 +625,7 @@
         "variant_picker",
         "inventory_status_8LgeE4",
         "buy_buttons",
+        "free_shipping_mbFree",
         "text_with_icon_K46hgt",
         "text_with_icon_7YaxUe",
         "text_with_icon_NaTmBK",
@@ -653,7 +660,7 @@
         "zoom_effect": "magnifier",
         "show_sound_control": false,
         "enable_video_autoplay": true,
-        "enable_microdata": false,
+        "enable_microdata": true,
         "show_breadcrumbs": true,
         "sticky_add_to_cart_style": "bottom_bar",
         "sticky_add_to_cart_show_quantity": false,
@@ -666,6 +673,26 @@
     "product_details_Hp67jL": {
       "type": "product-details",
       "blocks": {
+        "wiper_search_mbWipr": {
+          "type": "wiper_search",
+          "settings": {
+            "heading": "尋找你的水撥",
+            "products_3m": [
+              "3m-hk-ultimate-coating-wiper-blades",
+              "3m-hk-extreme-coating-wiper-blades-for-european-cars"
+            ],
+            "products_gzox": [
+              "soft99-gzox-rain-repellent-coating-wiper-blades"
+            ],
+            "products_hepa": [
+              "hepa-king-silicone-coating-wiper-blades"
+            ]
+          }
+        },
+        "bundle_contents_mbBndl": {
+          "type": "bundle_contents",
+          "settings": {}
+        },
         "specifications_WqUq9M": {
           "type": "specifications",
           "settings": {
@@ -736,6 +763,8 @@
       "block_order": [
         "specifications_WqUq9M",
         "video_gYaKm4",
+        "wiper_search_mbWipr",
+        "bundle_contents_mbBndl",
         "faq_UjUi9m",
         "instruction_mbInst",
         "rich_text_aRHDWE"
@@ -1228,18 +1257,12 @@
         "color_scheme_light": "",
         "color_scheme_dark": ""
       }
-    },
-    "section_main_product_wiper_search_hepa_3tR9AK": {
-      "type": "section_main_product_wiperSearch--hepa",
-      "name": "WiperSearchWidget",
-      "settings": {}
     }
   },
   "order": [
     "media_with_text_BQfEPC",
     "main",
     "product_details_Hp67jL",
-    "section_main_product_wiper_search_hepa_3tR9AK",
     "promotion_grid_cyqx44",
     "promotional_collections_D3fiJA",
     "product_recommendations_hcJBTH"

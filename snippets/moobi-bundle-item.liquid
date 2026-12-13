@@ -1,0 +1,87 @@
+{%- comment -%}
+  [CUSTOM] One product of a bundle, rendered by the "bundle_contents" block of sections/product-details.liquid:
+  image, title, "× qty" badge (qty > 1 only), short description, collapsible specifications.
+
+  Accepts:
+    - item: the bundled product
+    - container_id: id of the rendering block (for unique element ids)
+    - quantity: units of this product in the bundle (its line's product_count)
+    - quantity_label: badge text, "{qty}" is replaced, e.g. "× {qty}"
+    - aspect_ratio: image width ÷ height (blank = the image's own ratio)
+    - image_sizes: sizes attribute for the image
+    - description_length: characters of the description to show (0 = hide)
+    - show_specs: show the specifications panel when the product has custom.genai_product_specification
+    - specs_label: text of the specifications toggle
+    - text_empty: shown for empty [[…]] values in the specifications
+
+  Usage:
+    {% render 'moobi-bundle-item', item: item, container_id: block.id, quantity: 5, quantity_label: '× {qty}', show_specs: true, specs_label: 'Specifications' %}
+{%- endcomment -%}
+{%- liquid
+  assign media = item.featured_media.preview_image
+  assign image_alt = media.alt | default: item.title
+  assign description_length = description_length | default: 0 | plus: 0
+  assign description = ''
+  if description_length > 0
+    assign description = item.description | strip_html | strip | truncate: description_length
+  endif
+
+  # Same input format as the product template's specifications block:
+  #   <p>{{ product.metafields.custom.genai_product_specification | metafield_tag }}</p>
+  assign spec_html = ''
+  if show_specs and item.metafields.custom.genai_product_specification != blank
+    assign spec_html = item.metafields.custom.genai_product_specification | metafield_tag | prepend: '<p>' | append: '</p>'
+  endif
+  # Replaced here, not in an output tag: an output tag ends at its first closing brace.
+  assign quantity_text = quantity_label | default: '× {qty}' | replace: '{qty}', quantity
+
+  assign specs_id = 'MoobiBundleSpecs-' | append: container_id | append: '-' | append: item.id
+-%}
+<li class="moobi-bundle__item flex flex-col">
+  <div class="moobi-bundle__media-wrap relative">
+    <a href="{{ item.url }}" class="moobi-bundle__media block overflow-hidden rounded-corners" tabindex="-1" aria-hidden="true"
+      {%- if aspect_ratio != blank %} style="aspect-ratio: {{ aspect_ratio }};"{% endif -%}
+    >
+      {%- if media != blank -%}
+        {{ media | image_url: width: 800 | image_tag:
+          loading: 'lazy',
+          widths: '200, 300, 400, 600, 800',
+          sizes: image_sizes,
+          alt: image_alt,
+          class: 'moobi-bundle__image w-full h-full'
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'moobi-bundle__image w-full h-full' }}
+      {%- endif -%}
+    </a>
+    {%- if quantity > 1 -%}
+      <span class="moobi-bundle__qty">{{ quantity_text }}</span>
+    {%- endif -%}
+  </div>
+  <a href="{{ item.url }}" class="moobi-bundle__title h6 p-break-words">{{ item.title }}</a>
+  {%- if description != blank -%}
+    <p class="moobi-bundle__description p-break-words">{{ description }}</p>
+  {%- endif -%}
+  {%- if spec_html != '' -%}
+    <div class="moobi-bundle__specs" x-data="{ open: false }">
+      <button
+        type="button"
+        class="moobi-bundle__specs-toggle flex w-full items-center justify-between"
+        aria-controls="{{ specs_id }}"
+        aria-expanded="false"
+        :aria-expanded="open.toString()"
+        @click="open = !open"
+      >
+        <span>{{ specs_label }}</span>
+        <span class="moobi-bundle__specs-icon" :class="open && 'is-open'" aria-hidden="true"></span>
+      </button>
+      <div id="{{ specs_id }}" class="moobi-bundle__specs-panel" x-show="open" x-collapse x-cloak>
+        {% render 'product-specifications-table',
+          product: item,
+          table_detail: spec_html,
+          text_empty: text_empty
+        %}
+      </div>
+    </div>
+  {%- endif -%}
+</li>

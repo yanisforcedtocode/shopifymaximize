@@ -1,0 +1,82 @@
+{%- comment -%}
+  [CUSTOM] Wiper search (Typesense) — the "wiper_search" block of sections/product-details.liquid
+  (was sections/section_main_product_wiperSearch--hepa.liquid until 2026-12-13).
+  Shown only on the products picked in the block settings. Each list loads its own
+  WiperSearchController instance (compilables/ts/script--wiperSearch3M.ts / …Gzox.ts / …Hepa.ts).
+  Styles: compilables/scss/product__wipersearch.scss -> assets/product__wipersearch.css (npm run build:scss).
+
+  Accepts:
+    - block: the wiper_search block (settings: heading, products_3m, products_gzox, products_hepa)
+    - product: the current product
+    - section_id: id of the rendering section (data-sectionid)
+
+  Usage:
+    {% render 'moobi-wiper-search', block: block, product: product, section_id: section.id %}
+{%- endcomment -%}
+{%- liquid
+  assign wiper_script = blank
+  for wiper_product in block.settings.products_3m
+    if wiper_product.id == product.id
+      assign wiper_script = 'script--wiperSearch3M.js'
+      break
+    endif
+  endfor
+  for wiper_product in block.settings.products_gzox
+    if wiper_product.id == product.id
+      assign wiper_script = 'script--wiperSearchGzox.js'
+      break
+    endif
+  endfor
+  # Known issue: script--wiperSearchHepa.js does not exist yet
+  for wiper_product in block.settings.products_hepa
+    if wiper_product.id == product.id
+      assign wiper_script = 'script--wiperSearchHepa.js'
+      break
+    endif
+  endfor
+-%}
+{%- if wiper_script != blank -%}
+  <div class="product-details__wiper-search" {{ block.shopify_attributes }}>
+    <div class="homePage_spacer__section" style="height:30px; background:#F3F3F3"></div>
+    <div class="product_main_section_standard" id="wiperSearch_section" data-sectionid="{{ section_id }}">
+      {%- if block.settings.heading != blank -%}
+        <h2 class="h3main">{{ block.settings.heading }}</h2>
+      {%- endif -%}
+      {%- comment -%}
+        Typesense lib -> Typesense client -> master controller -> one instance (deferred, run in order).
+        MoobiUtilities / moobiQueries come from snippets/background-functions.liquid.
+      {%- endcomment -%}
+      <script defer="defer" src="{{ 'typesense.min.js' | asset_url }}"></script>
+      <script defer="defer" src="{{ 'script--TSClient_core.js' | asset_url }}"></script>
+      <script defer="defer" src="{{ 'script--wiperSearch.js' | asset_url }}"></script>
+      <script defer="defer" src="{{ wiper_script | asset_url }}"></script>
+      {{ 'product__wipersearch.css' | asset_url | stylesheet_tag }}
+      <div class="wiperSearchGrid">
+        <div class="wiperModelQueryInput_container">
+          <h2 class="h4main">車款搜尋</h2>
+          <input type="text" id="wiperModelQueryInput" placeholder="輸入車型，例如 Prius...">
+        </div>
+        {%- comment -%} Brand selector: hidden and empty (the section's brand blocks were never used); kept because the JS looks it up. {%- endcomment -%}
+        <div class="wiperBrandSelector_container" style="display: none">
+          <h2 class="h5main">車廠品牌</h2>
+          <div id="wiperBrandSelector">
+            <div class="wiperBrandSelector_item_grid"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wiperResearchResult_container">
+        <h2 class="h6main">搜尋結果</h2>
+        <span id="wiperResearchResult_count">(1307)</span>
+        <div class="wiperSearchCurrentQueries_container" id="wiperSearchCurrentQueries_vp"></div>
+        <div class="wiperSearch_result_container" id="wiperSearchResultsArea">
+          {% render 'snippet_3dotsLoader', color: 'grey' %}
+        </div>
+      </div>
+      <div class="wiperResearchPagination_container" id="wiperResearchPagination_container"></div>
+    </div>
+  </div>
+{%- elsif request.design_mode -%}
+  <div class="product-details__wiper-search" {{ block.shopify_attributes }}>
+    <p>Wiper search: shown only on the products picked in this block's settings.</p>
+  </div>
+{%- endif -%}

@@ -2,7 +2,7 @@
  * script--moobiAddToCart.ts  →  assets/script--moobiAddToCart.js
  * [CUSTOM] <moobi-add-to-cart> — a standalone add-to-cart button for markup built in
  * TypeScript (wiper-search overlay, personalised cards, …) or plain Liquid.
- * Replaces the legacy <ajax-addtocartbutton> (script--moobiElements.ts, old theme).
+ * Replaces the legacy <ajax-addtocartbutton> (old theme; removed 2026-12-13).
  *
  * Loaded globally from snippets/background-functions.liquid; styles in
  * compilables/scss/moobi-add-to-cart.scss → assets/moobi-add-to-cart.css.

@@ -3649,6 +3649,53 @@
           "default": false
         }
       ]
+    },
+    {
+      "type": "free_shipping",
+      "name": "Free shipping progress",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Shows how much more the cart needs for free shipping. Threshold: Theme settings → Shipping & delivery → Free shipping. Updates after every cart change. Display only: the actual rate comes from Shopify's shipping settings."
+        },
+        {
+          "type": "checkbox",
+          "id": "show_progress",
+          "default": true,
+          "label": "Show progress bar"
+        },
+        {
+          "type": "text",
+          "id": "progress_message",
+          "label": "Progress message",
+          "info": "{amount_to_fs} = amount still needed. Leave this or the success message blank to use the theme's translated texts"
+        },
+        {
+          "type": "text",
+          "id": "success_message",
+          "label": "Success message",
+          "info": "Shown once the cart reaches the threshold"
+        },
+        {
+          "type": "color",
+          "id": "success_background",
+          "default": "#E6F4EA",
+          "label": "Success background"
+        },
+        {
+          "type": "color",
+          "id": "success_text",
+          "default": "#137333",
+          "label": "Success text and icon"
+        },
+        {
+          "type": "text",
+          "id": "default_message",
+          "label": "Empty cart message",
+          "info": "{fs_amount} = threshold. Blank hides the block while the cart is empty"
+        }
+      ]
     }
   ]
 }

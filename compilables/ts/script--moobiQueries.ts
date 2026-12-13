@@ -334,27 +334,6 @@ class MoobiQueries {
         }, fallback)
     }
 
-    /** Parses `html` and returns the innerHTML of `selector`, or null when it is missing. */
-    private getSectionInnerHTML = (html: string, selector: string): string | null => {
-        if (typeof html !== 'string') return null
-        const elm = new DOMParser().parseFromString(html, "text/html").querySelector(selector)
-        return elm ? elm.innerHTML : null
-    }
-
-    /** Re-renders the element `#divId` (which carries data-sectionid) from the Section Rendering API. */
-    private rerenderSectionDiv = async (divId: string): Promise<void> => {
-        const mainDiv = document.getElementById(divId)
-        if (!mainDiv) return
-        const sectionId = mainDiv.dataset.sectionid
-        if (!sectionId) return
-        const sectionRes = await this.renderSection<sectionRenderResponse>([sectionId])
-        const sectionString = sectionRes?.[sectionId]
-        if (typeof sectionString !== 'string') return
-        const sectionInnerHTML = this.getSectionInnerHTML(sectionString, `#${divId}`)
-        if (sectionInnerHTML === null) return
-        mainDiv.innerHTML = sectionInnerHTML
-    }
-
     // ------------------------ moobinavi-sg backend ------------------------
 
     /** GET /api/v00/dynamicHP/getOnepdt — resolves `null` on error. */
@@ -454,16 +433,6 @@ class MoobiQueries {
     public renderSection = async <T = any>(sectionId: string[]): Promise<T | undefined> => {
         const sections = sectionId.map((id) => encodeURIComponent(id)).join(',')
         return this.getJson<T, undefined>('renderSection', `/?sections=${sections}`, undefined)
-    }
-
-    /** [OLD THEME DOM] Re-renders #main-cart-div. No-op when the element is absent (it is, in Maximize). */
-    public renderMainCart = async (): Promise<void> => {
-        await this.rerenderSectionDiv('main-cart-div')
-    }
-
-    /** [OLD THEME DOM] Re-renders #redeemOptionsWrapper. No-op when the element is absent. */
-    public renderMainCartMoobiPointsRedeem = async (): Promise<void> => {
-        await this.rerenderSectionDiv('redeemOptionsWrapper')
     }
 
     // ------------------------------ misc ----------------------------------

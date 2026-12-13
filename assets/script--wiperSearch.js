@@ -371,10 +371,11 @@ class WiperSearchController {
         };
         // -------------------------- call Typesense ----------------------------
         this.getSearchParams = (options) => {
+            var _a;
             const filterString = options.brand ? `brand:${options.brand}&&remark:!=Disable` : 'remark:!=Disable';
             return {
                 q: options.model,
-                query_by: 'code',
+                query_by: (_a = this.config.queryBy) !== null && _a !== void 0 ? _a : 'code',
                 sort_by: '_text_match:desc',
                 facet_by: 'brand',
                 max_facet_values: 50,

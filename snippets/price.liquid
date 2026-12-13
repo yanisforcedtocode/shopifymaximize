@@ -64,6 +64,21 @@
   else
     assign price = target.price | default: 1999
   endif
+
+  # [CUSTOM] Bundles (custom.product_bundle_global): when no higher compare-at price is set,
+  # use the components' regular total, so the compare-at price and sale label ({sale} → -15%)
+  # below show the bundle discount. A compare-at price set in admin wins.
+  if product.metafields.custom.product_bundle_global != blank
+    if compare_at_price == blank or compare_at_price <= price
+      capture bundle_regular_total
+        render 'moobi-bundle-regular-total', product: product
+      endcapture
+      assign bundle_regular_total = bundle_regular_total | strip | plus: 0
+      if bundle_regular_total > price
+        assign compare_at_price = bundle_regular_total
+      endif
+    endif
+  endif
   if settings.currency_code_enable
     assign money_price = price | money_with_currency
     assign money_compare_at_price = compare_at_price | money_with_currency

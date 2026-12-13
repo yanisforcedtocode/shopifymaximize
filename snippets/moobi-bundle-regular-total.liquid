@@ -1,0 +1,45 @@
+{%- comment -%}
+  [CUSTOM] Outputs a bundle's regular price — the sum of its components bought separately —
+  as a plain number in the smallest currency unit (same as variant.price), or nothing.
+
+  Bundle data (on the bundle product):
+    custom.product_bundle_global   mixed_reference → metaobject "product_bundle"
+      └ bundled_product            list.metaobject_reference → metaobjects "bundled_product"
+          ├ bundled_product        product_reference
+          └ product_count          integer (units of that product)
+  Standard (A, B, C × 1), tier (A × 5) and mixed (A × 5 + B × 1) bundles are all just lines.
+
+  A line counts when it is a "bundled_product" metaobject whose product exists and is not the
+  bundle itself; product_count below 1 or blank counts as 1. Same rule as the bundle_contents
+  block in sections/product-details.liquid. Each product is priced from its
+  selected_or_first_available_variant.
+
+  Accepts:
+    - product: the bundle product
+
+  Usage:
+    {%- capture regular_total -%}{% render 'moobi-bundle-regular-total', product: product %}{%- endcapture -%}
+    {%- assign regular_total = regular_total | strip | plus: 0 -%}   → 0 = not a bundle
+{%- endcomment -%}
+{%- liquid
+  assign mb_total = 0
+  for mb_line in product.metafields.custom.product_bundle_global.value.bundled_product.value
+    if mb_line.system.type != 'bundled_product'
+      continue
+    endif
+    assign mb_item = mb_line.bundled_product.value
+    if mb_item == blank or mb_item.id == product.id
+      continue
+    endif
+    assign mb_qty = mb_line.product_count.value | default: 1 | plus: 0
+    if mb_qty < 1
+      assign mb_qty = 1
+    endif
+    assign mb_line_total = mb_item.selected_or_first_available_variant.price | times: mb_qty
+    assign mb_total = mb_total | plus: mb_line_total
+  endfor
+
+  if mb_total > 0
+    echo mb_total
+  endif
+-%}

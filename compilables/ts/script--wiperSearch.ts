@@ -149,6 +149,8 @@ type WiperSearchConfig = {
     sectionsId: WiperSearchSectionIds,
     /** Maps WiperSearchDocument.product to a Shopify product. Key "" = documents without a product value. */
     products: Record<string, WiperProductConfig>,
+    /** Typesense field(s) to search; defaults to "code" */
+    queryBy?: string,
     perPage?: number
 }
 
@@ -571,7 +573,7 @@ class WiperSearchController {
         const filterString = options.brand ? `brand:${options.brand}&&remark:!=Disable` : 'remark:!=Disable'
         return {
             q: options.model,
-            query_by: 'code',
+            query_by: this.config.queryBy ?? 'code',
             sort_by: '_text_match:desc',
             facet_by: 'brand',
             max_facet_values: 50,

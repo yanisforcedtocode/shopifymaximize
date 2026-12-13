@@ -1,0 +1,99 @@
+{%- comment -%}
+  [CUSTOM] Specification table, extracted from the "specifications" block of
+  sections/product-details.liquid so moobi-bundle-item can render it for each bundled product.
+
+  Accepts:
+    - table_detail: rich text (each <p> is a table, each <br> a row, "Key: value") or a
+      list metafield_tag (<ul><li>Key: value</li>…</ul>, all items in one table).
+      [[namespace.key]] tokens in values are resolved against product / current variant.
+    - product: product whose metafields fill [[…]] tokens
+    - text_empty: shown for an empty [[…]] value
+    - row_shown_by_default: rows shown before "view more" (default: all rows)
+    - text_alignment: alignment of the view more / less toggle (default left)
+    - view_more_button / view_less_button: toggle labels (default: theme strings)
+
+  Usage:
+    {% render 'product-specifications-table',
+      product: product,
+      table_detail: block.settings.table_detail,
+      text_empty: block.settings.text_empty_fields,
+      row_shown_by_default: block.settings.row_shown_by_default
+    %}
+{%- endcomment -%}
+{%- liquid
+  assign rows_shown = row_shown_by_default | default: 999
+  assign text_alignment = text_alignment | default: 'left'
+-%}
+{% liquid
+  assign details = blank
+  if table_detail != blank
+    if table_detail contains '<li'
+      # List metafield connected via metafield_tag, e.g. list.single_line_text_field:
+      #   <ul class="metafield-single_line_text_field-array"><li ...>產地: 日本製</li>...</ul>
+      # Each <li> is one row → convert to a single "table" with <br/>-separated rows.
+      assign spec_rows = table_detail | replace: '</li>', '@@SPEC_ROW@@' | strip_html | replace: '@@SPEC_ROW@@', '<br/>'
+      assign details = spec_rows | split: '@@SPEC_TABLE@@'
+    else
+      # Rich text: each paragraph is a table, each <br> a row
+      assign details = table_detail | remove: '<div class="metafield-rich_text_field">' | remove: '</div>' | remove: '<p>' | split: '</p>'
+    endif
+  endif
+%}
+<div class="product-details__specifications__table-wrapper" x-data="{ readMore: false }">
+  {% for table in details %}
+    {%  if request.design_mode %}
+      {% if forloop.last and table contains '<!-- END setting: ' %}
+        {% break %}
+      {% endif %}
+    {% endif %}
+    {% assign count_row = 0 %}
+    <ul class="product-details__specifications__table">
+      {% assign rows = table | newline_to_br | strip_newlines | replace: '<br />','<br/>' | replace: '<br/ >','<br/>' | replace: '<br>', '<br/>' | split: '<br/>' %}
+      {% for row in rows %}
+        {% if row != blank %}
+          {% assign count_row = count_row | plus: 1 %}
+          <li {% if count_row > rows_shown %} x-show="readMore" x-collapse.duration.300ms {% endif %}>
+            <span>
+              {% liquid
+                # Key = text before the FIRST colon, content = everything after it
+                # (so values containing ":" are kept intact). Full-width "：" is accepted too.
+                assign row = row | strip | replace_first: '：', ':'
+                assign row_split = row | split: ':'
+                assign row_key = row_split | first
+                assign first_char = row_key | strip | slice: 0, 1
+                assign left_label = row_key | strip | remove_first: '-' | strip
+                assign row_length = row_split | size
+                assign detail_value = row | remove_first: row_key | remove_first: ':' | strip
+              %}
+              <p class="rte w-1/3 anm-fade-element p-break-words{% if first_char == '-' %} pl-4 rtl:pl-0 rtl:pr-4{% endif %}" data-fade-on-intersect>
+                {{ left_label }}
+              </p>
+              {% if row_length > 1 %}
+                <div class="w-2/3 rte anm-fade-element product-details__specifications__content text-left rtl:text-right p-break-words" data-fade-on-intersect>
+                  {% render 'product-metafield-table',
+                    product: product,
+                    current_variant: product.selected_or_first_available_variant,
+                    text_empty: text_empty,
+                    is_bullet_list: false,
+                    right_label_of_row: detail_value
+                  %}
+                </div>
+              {% endif %}
+            </span>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% endfor %}
+  {% if count_row > rows_shown %}
+    {% assign default_view_more = 'sections.event-calendar.view_more' | t %}
+    {% assign default_view_less = 'sections.event-calendar.see_less' | t %}
+    <div class="product-details__specifications__toggle text-{{ text_alignment }}">
+      <div class="text-link inline-block relative mt-4 mb-2" :class="readMore && 'text-link-expand'" style="font-family: inherit" @click="readMore = !readMore">
+        <p x-text="readMore ? '{{ view_less_button | default: default_view_less }}' : '{{ view_more_button | default: default_view_more }}'">
+          {{ view_more_button | default: default_view_more }}
+        </p>
+      </div>
+    </div>
+  {% endif %}
+</div>

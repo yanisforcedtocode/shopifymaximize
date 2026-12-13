@@ -1,0 +1,74 @@
+{%- comment -%}
+  [CUSTOM] Free-shipping progress — the "free_shipping" block of the buy box
+  (snippets/product-template.liquid; settings in sections/main-product.liquid).
+  The bar is the theme's snippets/free-shipping.liquid (threshold: Theme settings → Shipping & delivery
+  → Free shipping). <moobi-free-shipping> (compilables/ts/script--moobiFreeShipping.ts) re-renders the
+  product section after every cart change and swaps in this element's content.
+
+  Accepts:
+    - block: the free_shipping block (settings: show_progress, progress_message, success_message,
+      success_background, success_text, default_message)
+    - product: the current product (its URL is used for the refresh)
+    - section_id: id of the product section (the refresh renders this section)
+
+  Usage:
+    {% render 'moobi-free-shipping', block: block, product: product, section_id: section.id %}
+{%- endcomment -%}
+{%- if settings.enable_free_shipping -%}
+  {%- liquid
+    # Custom texts only when both are set; otherwise the theme's translated texts
+    assign fs_custom_message = false
+    if block.settings.progress_message != blank and block.settings.success_message != blank
+      assign fs_custom_message = true
+    endif
+  -%}
+  {%- style -%}
+    .product-info__free-shipping .free-shipping__message { white-space: normal; }
+    /* Success state: tinted banner with a check icon (scoped to this block) */
+    #MoobiFreeShipping-{{ block.id }} .free-shipping__message-success {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 10px 14px;
+      background-color: {{ block.settings.success_background }};
+      color: {{ block.settings.success_text }};
+      font-weight: 600;
+      line-height: 1.4;
+      {%- if settings.edges_type == 'rounded_corners' %} border-radius: 6px;{% endif %}
+      animation: moobi-free-shipping-in 0.35s ease-out;
+    }
+    #MoobiFreeShipping-{{ block.id }} .free-shipping__message-success::before {
+      content: '';
+      flex: none;
+      width: 1.25em;
+      height: 1.25em;
+      background-color: currentColor;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4.2-4.2 1.4-1.4 2.8 2.8 5.8-5.8 1.4 1.4-7.2 7.2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4.2-4.2 1.4-1.4 2.8 2.8 5.8-5.8 1.4 1.4-7.2 7.2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    @keyframes moobi-free-shipping-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #MoobiFreeShipping-{{ block.id }} .free-shipping__message-success { animation: none; }
+    }
+  {%- endstyle -%}
+  <moobi-free-shipping
+    id="MoobiFreeShipping-{{ block.id }}"
+    class="product-info__free-shipping block w-full mb-[var(--padding-bottom-product-template-block)]"
+    data-section-id="{{ section_id }}"
+    data-url="{{ product.url }}"
+    {{ block.shopify_attributes }}
+  >
+    {%- render 'free-shipping',
+      enable_progress: block.settings.show_progress,
+      show_custom_message: fs_custom_message,
+      default_message: block.settings.default_message,
+      progress_message: block.settings.progress_message,
+      success_message: block.settings.success_message
+    -%}
+  </moobi-free-shipping>
+  <script src="{{ 'script--moobiFreeShipping.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
