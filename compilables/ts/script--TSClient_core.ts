@@ -4,6 +4,9 @@
  * Requires assets/typesense.min.js (typesense-js 3.x, exposes global `Typesense`)
  * to be loaded BEFORE this script.
  * Exposes globals: `extendedTSClient`, `moobiTypeSenseClient`.
+ *
+ * ExtendedTypesenseClient.multiSearch only needs `config` and fetch — it works on pages
+ * that don't load typesense.min.js.
  * ========================================================================== */
 
 // ---------------------------------------------------------------------------
@@ -107,6 +110,31 @@ type TypesenseServerResponse<TDoc = any> = {
 };
 
 // ---------------------------------------------------------------------------
+// multi_search (no typesense.min.js needed)
+// ---------------------------------------------------------------------------
+
+/** Document of the "smartCollections_vec" collection. id = Shopify collection id (as a string). */
+type SmartCollectionVecDoc = {
+  id: string;
+  handle: string;
+  title: string;
+  image?: { src: string; alt: string | null; width: number; height: number } | null;
+  published_at?: string | null;
+  published_scope?: string;
+}
+
+type SmartCollectionVecHit = {
+  document: SmartCollectionVecDoc;
+  vector_distance?: number;
+}
+
+type TypesenseMultiSearchHit<TDoc> = { document: TDoc; vector_distance?: number }
+
+type TypesenseMultiSearchResponse<TDoc> = {
+  results: Array<{ hits?: TypesenseMultiSearchHit<TDoc>[]; found?: number; error?: string; code?: number }>;
+}
+
+// ---------------------------------------------------------------------------
 // ExtendedTypesenseClient
 // ---------------------------------------------------------------------------
 
@@ -120,6 +148,29 @@ class ExtendedTypesenseClient {
     // search-only key
     apiKey: 'itq7jicFo1XypYg2paZKPQx0qxJFgbG6',
     connectionTimeoutSeconds: 2
+  }
+
+  /** Smart collections with a 1536-d embedding in field `vec`; document id = Shopify collection id. */
+  static readonly SMART_COLLECTIONS_VEC = 'smartCollections_vec'
+
+  /**
+   * One search through POST /multi_search (POST: a vector is too long for a GET query string).
+   * Uses only `config` + fetch. Throws on HTTP errors and on a search error.
+   */
+  // A static method, not an async arrow field: tsc (es2016) emits a global `var _a` class alias
+  // for async static arrow fields, which collides across these non-module scripts.
+  static async multiSearch<TDoc>(search: Record<string, unknown>): Promise<TypesenseMultiSearchHit<TDoc>[]> {
+    const node = ExtendedTypesenseClient.config.nodes[0]
+    const response = await fetch(`${node.protocol}://${node.host}:${node.port}/multi_search`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-TYPESENSE-API-KEY': ExtendedTypesenseClient.config.apiKey },
+      body: JSON.stringify({ searches: [search] })
+    })
+    if (!response.ok) throw new Error(`multi_search HTTP ${response.status}`)
+    const data: TypesenseMultiSearchResponse<TDoc> = await response.json()
+    const result = data.results?.[0]
+    if (!result || result.error) throw new Error(`multi_search: ${result?.error || 'no result'}`)
+    return result.hits || []
   }
 
   /** null when the Typesense library is not loaded yet; created lazily on first search. */

@@ -41,20 +41,7 @@ type PersonalizedProductInfo = {
     tags?: string[];
 }
 
-type SmartCollectionVecDoc = {
-    id: string;
-    handle: string;
-    title: string;
-}
-
-type SmartCollectionVecHit = {
-    document: SmartCollectionVecDoc;
-    vector_distance?: number;
-}
-
-type TypesenseMultiSearchResponse<TDoc> = {
-    results: Array<{ hits?: Array<{ document: TDoc; vector_distance?: number }>; error?: string; code?: number }>;
-}
+// SmartCollectionVecDoc / SmartCollectionVecHit: script--TSClient_core.ts
 
 type PersonalizedCollectionCards = {
     handle: string;
@@ -235,27 +222,15 @@ class PersonalizedCollectionRecommender {
             console.warn('[PersonalizedCollections] ExtendedTypesenseClient not available (script--TSClient_core.js)')
             return []
         }
-        const { nodes, apiKey } = ExtendedTypesenseClient.config
-        const node = nodes[0]
         const k = PersonalizedCollectionRecommender.CANDIDATES
-        const response = await fetch(`${node.protocol}://${node.host}:${node.port}/multi_search`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-TYPESENSE-API-KEY': apiKey },
-            body: JSON.stringify({
-                searches: [{
-                    collection: PersonalizedCollectionRecommender.VECTOR_COLLECTION,
-                    q: '*',
-                    vector_query: `vec:([${vector.join(',')}], k:${k})`,
-                    include_fields: 'id,handle,title',
-                    per_page: k
-                }]
-            })
+        const hits = await ExtendedTypesenseClient.multiSearch<SmartCollectionVecDoc>({
+            collection: PersonalizedCollectionRecommender.VECTOR_COLLECTION,
+            q: '*',
+            vector_query: `vec:([${vector.join(',')}], k:${k})`,
+            include_fields: 'id,handle,title',
+            per_page: k
         })
-        if (!response.ok) throw new Error(`vector search HTTP ${response.status}`)
-        const data: TypesenseMultiSearchResponse<SmartCollectionVecDoc> = await response.json()
-        const result = data.results?.[0]
-        if (!result || result.error) throw new Error(`vector search: ${result?.error || 'no result'}`)
-        return (result.hits || [])
+        return hits
             .sort((a: SmartCollectionVecHit, b: SmartCollectionVecHit) => (a.vector_distance ?? 0) - (b.vector_distance ?? 0))
             .map((h) => h.document?.handle)
             .filter((h): h is string => typeof h === 'string' && !!h)

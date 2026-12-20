@@ -131,34 +131,19 @@ class PersonalizedCollectionRecommender {
         };
         /** Typesense multi_search (POST — a 1536-d vector is too long for a GET query string). */
         this.vectorSearchCollections = (vector) => __awaiter(this, void 0, void 0, function* () {
-            var _a;
             if (!(yield this.ensureTypesenseConfig())) {
                 console.warn('[PersonalizedCollections] ExtendedTypesenseClient not available (script--TSClient_core.js)');
                 return [];
             }
-            const { nodes, apiKey } = ExtendedTypesenseClient.config;
-            const node = nodes[0];
             const k = PersonalizedCollectionRecommender.CANDIDATES;
-            const response = yield fetch(`${node.protocol}://${node.host}:${node.port}/multi_search`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-TYPESENSE-API-KEY': apiKey },
-                body: JSON.stringify({
-                    searches: [{
-                            collection: PersonalizedCollectionRecommender.VECTOR_COLLECTION,
-                            q: '*',
-                            vector_query: `vec:([${vector.join(',')}], k:${k})`,
-                            include_fields: 'id,handle,title',
-                            per_page: k
-                        }]
-                })
+            const hits = yield ExtendedTypesenseClient.multiSearch({
+                collection: PersonalizedCollectionRecommender.VECTOR_COLLECTION,
+                q: '*',
+                vector_query: `vec:([${vector.join(',')}], k:${k})`,
+                include_fields: 'id,handle,title',
+                per_page: k
             });
-            if (!response.ok)
-                throw new Error(`vector search HTTP ${response.status}`);
-            const data = yield response.json();
-            const result = (_a = data.results) === null || _a === void 0 ? void 0 : _a[0];
-            if (!result || result.error)
-                throw new Error(`vector search: ${(result === null || result === void 0 ? void 0 : result.error) || 'no result'}`);
-            return (result.hits || [])
+            return hits
                 .sort((a, b) => { var _a, _b; return ((_a = a.vector_distance) !== null && _a !== void 0 ? _a : 0) - ((_b = b.vector_distance) !== null && _b !== void 0 ? _b : 0); })
                 .map((h) => { var _a; return (_a = h.document) === null || _a === void 0 ? void 0 : _a.handle; })
                 .filter((h) => typeof h === 'string' && !!h);

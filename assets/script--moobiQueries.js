@@ -151,9 +151,16 @@ class MoobiQueries {
         this.productVectorSearch = (handle) => __awaiter(this, void 0, void 0, function* () {
             return this.getJson('productVectorSearch', this.buildUrl('/api/carWashNavi/vProducts', { productQ: handle }), undefined, 'follow');
         });
-        /** GET /api/carWashNavi/vSmtCollections — `undefined` on error. */
-        this.smtCollectionVectorSearch = (handle) => __awaiter(this, void 0, void 0, function* () {
-            return this.getJson('smtCollectionVectorSearch', this.buildUrl('/api/carWashNavi/vSmtCollections', { collectionQ: handle }), undefined, 'follow');
+        /**
+         * GET /api/carWashNavi/vSmtCollections?collectionQ=<productHandle> — smart collections related
+         * to a product (relational vector search on the moobinavi side), closest first.
+         * Resolves `undefined` on error. Used by <moobi-related-collections> on product pages.
+         *
+         *   const related = await moobiQueries.smtCollectionVectorSearch(product.handle)
+         *   related?.data.map((hit) => hit.document.handle)
+         */
+        this.smtCollectionVectorSearch = (productHandle) => __awaiter(this, void 0, void 0, function* () {
+            return this.getJson('smtCollectionVectorSearch', this.buildUrl('/api/carWashNavi/vSmtCollections', { collectionQ: productHandle }), undefined, 'follow');
         });
         /** GET /api/v00/dynamicHP/embedquery — `undefined` on error. */
         this.getEmbeddings = (handle) => __awaiter(this, void 0, void 0, function* () {
@@ -231,11 +238,13 @@ MoobiQueries.normalizeHost = (host) => host.replace(/\/+$/, '');
  * The local dev server is only a valid fallback on development / preview themes or on
  * the local dev URL. On the published theme a request to 127.0.0.1 is useless for real
  * visitors and newer Chrome versions show them a "local network access" permission prompt.
+ * DEV_HOSTNAMES: the store's myshopify domain is where the theme editor preview runs — temporary,
+ * until moobinavi (cloudHost) allows it in CORS. Real visitors are redirected to www.mymoobi.com.
  */
+MoobiQueries.DEV_HOSTNAMES = ['127.0.0.1', 'localhost', 'moooooob.myshopify.com'];
 MoobiQueries.isDevContext = () => {
     var _a, _b;
-    const host = window.location.hostname;
-    if (host === '127.0.0.1' || host === 'localhost')
+    if (MoobiQueries.DEV_HOSTNAMES.includes(window.location.hostname))
         return true;
     const role = (_b = (_a = window.Shopify) === null || _a === void 0 ? void 0 : _a.theme) === null || _b === void 0 ? void 0 : _b.role;
     return typeof role === 'string' && role !== 'main';

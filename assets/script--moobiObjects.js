@@ -14,21 +14,46 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var _a;
 // ---------------------------------------------------------------------------
 // MoobiUtilities
 // ---------------------------------------------------------------------------
 class MoobiUtilities {
     constructor() { }
+    /**
+     * Fetches sections through the Section Rendering API and replaces each target's innerHTML
+     * with the innerHTML of `sectionidentifier` inside the rendered section.
+     */
+    // A static method, not an async arrow field: tsc (es2016) emits a global `var _a` class alias
+    // for async static arrow fields, which collides across these non-module scripts.
+    static renderSection(sectionQuery) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (!Array.isArray(sectionQuery) || sectionQuery.length === 0)
+                return;
+            const ids = sectionQuery.map((query) => query.sectionID);
+            const sectionData = yield moobiQueries.renderSection(ids);
+            if (!sectionData || typeof sectionData !== 'object')
+                return;
+            const parser = new DOMParser();
+            sectionQuery.forEach((query) => {
+                const target = document.querySelector(query.targetIdentifier);
+                const sectionString = sectionData[query.sectionID];
+                if (!target || typeof sectionString !== 'string')
+                    return;
+                const template = parser.parseFromString(sectionString, 'text/html').querySelector(query.sectionidentifier);
+                if (!template)
+                    return;
+                target.innerHTML = template.innerHTML;
+            });
+        });
+    }
 }
-_a = MoobiUtilities;
 /** Matches the file extension of an image URL path (ignores ?query / #hash). */
 MoobiUtilities.IMAGE_EXT_REGEX = /\.(jpe?g|png|gif|webp|avif)(?=($|[?#]))/i;
 /** Inserts `suffix` before the image extension. Returns the url unchanged when no known extension is found. */
 MoobiUtilities.insertImageSuffix = (url, suffix) => {
     if (typeof url !== 'string' || !url)
         return url;
-    const match = _a.IMAGE_EXT_REGEX.exec(url);
+    const match = MoobiUtilities.IMAGE_EXT_REGEX.exec(url);
     if (!match)
         return url;
     return url.slice(0, match.index) + suffix + url.slice(match.index);
@@ -55,50 +80,27 @@ MoobiUtilities.wait = (time) => {
  * Uses the storefront's active currency (window.Shopify.currency.active), falling back to USD.
  */
 MoobiUtilities.formatShopifyPrice = (price, currency) => {
-    var _b, _c;
-    const activeCurrency = currency || ((_c = (_b = window.Shopify) === null || _b === void 0 ? void 0 : _b.currency) === null || _c === void 0 ? void 0 : _c.active) || 'USD';
+    var _a, _b;
+    const activeCurrency = currency || ((_b = (_a = window.Shopify) === null || _a === void 0 ? void 0 : _a.currency) === null || _b === void 0 ? void 0 : _b.active) || 'USD';
     const amount = Number(price) / 100;
     if (!Number.isFinite(amount))
         return '';
     try {
         return new Intl.NumberFormat('en-US', { style: 'currency', currency: activeCurrency }).format(amount);
     }
-    catch (_d) {
+    catch (_c) {
         // invalid currency code
         return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
     }
 };
 /** Shopify CDN width-based resize: "a.jpg" -> "a_{imgRes}x.jpg". */
 MoobiUtilities.resizeImageSrc = (src, imgRes) => {
-    return _a.insertImageSuffix(src, `_${imgRes}x`);
+    return MoobiUtilities.insertImageSuffix(src, `_${imgRes}x`);
 };
 /** Shopify CDN height-based resize: "a.jpg" -> "a_x{res}.jpg". */
 MoobiUtilities.resizeImages = (url, res) => {
-    return _a.insertImageSuffix(url, `_x${res}`);
+    return MoobiUtilities.insertImageSuffix(url, `_x${res}`);
 };
-/**
- * Fetches sections through the Section Rendering API and replaces each target's innerHTML
- * with the innerHTML of `sectionidentifier` inside the rendered section.
- */
-MoobiUtilities.renderSection = (sectionQuery) => __awaiter(void 0, void 0, void 0, function* () {
-    if (!Array.isArray(sectionQuery) || sectionQuery.length === 0)
-        return;
-    const ids = sectionQuery.map((query) => query.sectionID);
-    const sectionData = yield moobiQueries.renderSection(ids);
-    if (!sectionData || typeof sectionData !== 'object')
-        return;
-    const parser = new DOMParser();
-    sectionQuery.forEach((query) => {
-        const target = document.querySelector(query.targetIdentifier);
-        const sectionString = sectionData[query.sectionID];
-        if (!target || typeof sectionString !== 'string')
-            return;
-        const template = parser.parseFromString(sectionString, 'text/html').querySelector(query.sectionidentifier);
-        if (!template)
-            return;
-        target.innerHTML = template.innerHTML;
-    });
-});
 MoobiUtilities.bulkInsertElm = (target, subject) => {
     subject.forEach((el) => {
         target.insertAdjacentElement('beforeend', el);
@@ -191,11 +193,11 @@ MoobiProductJsonAdaptor.priceToCents = (price) => {
     return Number.isFinite(value) ? Math.round(value * 100) : null;
 };
 MoobiProductJsonAdaptor.toVariantData = (variant) => {
-    var _b;
+    var _a;
     return {
         id: variant.id,
         title: variant.title,
-        price: (_b = MoobiProductJsonAdaptor.priceToCents(variant.price)) !== null && _b !== void 0 ? _b : 0,
+        price: (_a = MoobiProductJsonAdaptor.priceToCents(variant.price)) !== null && _a !== void 0 ? _a : 0,
         compare_at_price: MoobiProductJsonAdaptor.priceToCents(variant.compare_at_price),
         sku: variant.sku,
         options: [variant.option1, variant.option2, variant.option3].filter((opt) => typeof opt === 'string'),
@@ -207,14 +209,14 @@ MoobiProductJsonAdaptor.toVariantData = (variant) => {
  * Returns null when the input is not a product with at least one variant.
  */
 MoobiProductJsonAdaptor.toProductData = (input) => {
-    var _b, _c, _d, _e, _f, _g;
+    var _a, _b, _c, _d, _e, _f;
     const product = input && 'product' in input ? input.product : input;
     if (!product || !Array.isArray(product.variants) || product.variants.length === 0)
         return null;
     const variants = product.variants.map(MoobiProductJsonAdaptor.toVariantData);
     const defaultVariant = variants[0];
-    const images = ((_b = product.images) !== null && _b !== void 0 ? _b : []).map((img) => img.src).filter(Boolean);
-    const mainImage = (_e = (_d = (_c = product.image) === null || _c === void 0 ? void 0 : _c.src) !== null && _d !== void 0 ? _d : images[0]) !== null && _e !== void 0 ? _e : '';
+    const images = ((_a = product.images) !== null && _a !== void 0 ? _a : []).map((img) => img.src).filter(Boolean);
+    const mainImage = (_d = (_c = (_b = product.image) === null || _b === void 0 ? void 0 : _b.src) !== null && _c !== void 0 ? _c : images[0]) !== null && _d !== void 0 ? _d : '';
     const resize = (res) => mainImage ? MoobiUtilities.resizeImages(mainImage, res) : '';
     return {
         id: product.id,
@@ -223,7 +225,7 @@ MoobiProductJsonAdaptor.toProductData = (input) => {
         vendor: product.vendor,
         productType: product.product_type,
         tags: product.tags ? product.tags.split(',').map((tag) => tag.trim()).filter(Boolean) : [],
-        currency: product.variants[0].price_currency || ((_g = (_f = window.Shopify) === null || _f === void 0 ? void 0 : _f.currency) === null || _g === void 0 ? void 0 : _g.active),
+        currency: product.variants[0].price_currency || ((_f = (_e = window.Shopify) === null || _e === void 0 ? void 0 : _e.currency) === null || _f === void 0 ? void 0 : _f.active),
         price: defaultVariant.price,
         compare_at_price: defaultVariant.compare_at_price,
         variants,

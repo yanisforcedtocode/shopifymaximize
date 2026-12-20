@@ -1,0 +1,71 @@
+{%- comment -%}
+  [CUSTOM] One article card for sections/product-articles.liquid.
+
+  Accepts:
+  - article: {Object} the article
+  - blog_title: {String} the article's blog title (shown when show_blog)
+  - layout: {String} 'feature' (one wide card, image left) | 'stacked' (image on top) | 'compact' (thumbnail row)
+  - card_scheme_light / card_scheme_dark: {String} color scheme ids for the card
+  - show_image, show_blog, show_date, show_excerpt: {Boolean}
+  - link_label: {String} text of the "Read article" link
+  - image_ratio: {String} '16-9' | '16-10' | '4-3' | '1-1'
+  - index: {Number} 1 or 2 (the first image of a feature card loads eagerly)
+{%- endcomment -%}
+{%- liquid
+  assign ratio = image_ratio | default: '16-10' | replace: '-', ' / '
+  assign has_image = false
+  if show_image and article.image != blank
+    assign has_image = true
+  endif
+
+  case layout
+    when 'feature'
+      assign image_sizes = '(min-width: 768px) 50vw, 100vw'
+      assign excerpt_lines = 3
+    when 'compact'
+      assign image_sizes = '(min-width: 768px) 320px, 40vw'
+      assign excerpt_lines = 2
+    else
+      assign image_sizes = '(min-width: 768px) 50vw, 100vw'
+      assign excerpt_lines = 2
+  endcase
+
+  assign excerpt = article.excerpt_or_content | strip_html | strip | truncatewords: 60
+  assign label = link_label | default: 'Read article'
+  assign image_alt = article.image.alt | default: article.title
+-%}
+<article class="moobi-article-card moobi-article-card--{{ layout }}{% unless has_image %} moobi-article-card--no-image{% endunless %} color-{{ card_scheme_light }} dark-color-{{ card_scheme_dark }}">
+  {%- if has_image -%}
+    <a href="{{ article.url }}" class="moobi-article-card__media" style="aspect-ratio: {{ ratio }};" tabindex="-1" aria-hidden="true">
+      {{
+        article.image
+        | image_url: width: 1500
+        | image_tag:
+          widths: '300, 450, 600, 750, 900, 1200, 1500',
+          sizes: image_sizes,
+          loading: 'lazy',
+          alt: image_alt,
+          class: 'moobi-article-card__image'
+      }}
+    </a>
+  {%- endif -%}
+
+  <div class="moobi-article-card__body">
+    {%- if show_blog and blog_title != blank -%}
+      <p class="moobi-article-card__blog">{{ blog_title }}</p>
+    {%- endif -%}
+    <h3 class="moobi-article-card__title">
+      <a href="{{ article.url }}">{{ article.title }}</a>
+    </h3>
+    {%- if show_date -%}
+      <p class="moobi-article-card__date">{{ article.published_at | time_tag: format: 'date' }}</p>
+    {%- endif -%}
+    {%- if show_excerpt and excerpt != blank -%}
+      <p class="moobi-article-card__excerpt" style="-webkit-line-clamp: {{ excerpt_lines }};">{{ excerpt }}</p>
+    {%- endif -%}
+    <a href="{{ article.url }}" class="moobi-article-card__link" aria-label="{{ label | escape }}: {{ article.title | escape }}">
+      <span>{{ label }}</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</article>

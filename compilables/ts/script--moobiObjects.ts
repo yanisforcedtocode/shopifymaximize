@@ -97,7 +97,9 @@ class MoobiUtilities {
      * Fetches sections through the Section Rendering API and replaces each target's innerHTML
      * with the innerHTML of `sectionidentifier` inside the rendered section.
      */
-    static renderSection = async (sectionQuery: sectionRenderQuery): Promise<void> => {
+    // A static method, not an async arrow field: tsc (es2016) emits a global `var _a` class alias
+    // for async static arrow fields, which collides across these non-module scripts.
+    static async renderSection(sectionQuery: sectionRenderQuery): Promise<void> {
         if (!Array.isArray(sectionQuery) || sectionQuery.length === 0) return
         const ids = sectionQuery.map((query) => query.sectionID)
         const sectionData: sectionRenderResponse | undefined = await moobiQueries.renderSection(ids)

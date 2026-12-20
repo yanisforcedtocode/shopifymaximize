@@ -48,18 +48,22 @@ type VecProductData = {
     }>;
 };
 
-type VecSmtCollectonData = {
-    status: number,
+/** Response of GET /api/carWashNavi/vSmtCollections (Typesense hits on the smart-collection index). */
+type VecSmtCollectionData = {
+    status: number;
     data: Array<{
         document: {
             admin_graphql_api_id: string;
             body_html: string;
+            disjunctive?: boolean;
             handle: string;
-            hasOutOfStockVariants: boolean;
+            hasOutOfStockVariants?: boolean;
+            /** Shopify collection id (as a string) */
             id: string;
-            published_at?: string;
+            image?: { src: string; alt: string | null; width: number; height: number; created_at?: string } | null;
+            published_at?: string | null;
             published_scope: string;
-            rules: [{ column: string, condition: string, relation: string }];
+            rules: Array<{ column: string; condition: string; relation: string }>;
             sort_order: string;
             template_suffix: string;
             title: string;
@@ -67,6 +71,7 @@ type VecSmtCollectonData = {
         };
         highlight: Record<string, any>;
         highlights: any[];
+        /** Distance to the query (lower = closer) */
         vector_distance?: number;
     }>;
 }
@@ -237,10 +242,13 @@ class MoobiQueries {
      * The local dev server is only a valid fallback on development / preview themes or on
      * the local dev URL. On the published theme a request to 127.0.0.1 is useless for real
      * visitors and newer Chrome versions show them a "local network access" permission prompt.
+     * DEV_HOSTNAMES: the store's myshopify domain is where the theme editor preview runs — temporary,
+     * until moobinavi (cloudHost) allows it in CORS. Real visitors are redirected to www.mymoobi.com.
      */
+    static readonly DEV_HOSTNAMES = ['127.0.0.1', 'localhost', 'moooooob.myshopify.com']
+
     static isDevContext = (): boolean => {
-        const host = window.location.hostname
-        if (host === '127.0.0.1' || host === 'localhost') return true
+        if (MoobiQueries.DEV_HOSTNAMES.includes(window.location.hostname)) return true
         const role = (window as any).Shopify?.theme?.role
         return typeof role === 'string' && role !== 'main'
     }
@@ -387,9 +395,21 @@ class MoobiQueries {
         return this.getJson<VecProductData, undefined>('productVectorSearch', this.buildUrl('/api/carWashNavi/vProducts', { productQ: handle }), undefined, 'follow')
     }
 
-    /** GET /api/carWashNavi/vSmtCollections — `undefined` on error. */
-    public smtCollectionVectorSearch = async (handle: string): Promise<VecSmtCollectonData | undefined> => {
-        return this.getJson<VecSmtCollectonData, undefined>('smtCollectionVectorSearch', this.buildUrl('/api/carWashNavi/vSmtCollections', { collectionQ: handle }), undefined, 'follow')
+    /**
+     * GET /api/carWashNavi/vSmtCollections?collectionQ=<productHandle> — smart collections related
+     * to a product (relational vector search on the moobinavi side), closest first.
+     * Resolves `undefined` on error. Used by <moobi-related-collections> on product pages.
+     *
+     *   const related = await moobiQueries.smtCollectionVectorSearch(product.handle)
+     *   related?.data.map((hit) => hit.document.handle)
+     */
+    public smtCollectionVectorSearch = async (productHandle: string): Promise<VecSmtCollectionData | undefined> => {
+        return this.getJson<VecSmtCollectionData, undefined>(
+            'smtCollectionVectorSearch',
+            this.buildUrl('/api/carWashNavi/vSmtCollections', { collectionQ: productHandle }),
+            undefined,
+            'follow'
+        )
     }
 
     /** GET /api/v00/dynamicHP/embedquery — `undefined` on error. */

@@ -1,0 +1,324 @@
+{%- comment -%}
+  [CUSTOM] product-articles — up to two blog articles linked from the product.
+
+  Reads product.metafields.my_fields.article_01 and article_02 (single line text). Each value is the
+  article's "blog-handle/article-handle", e.g. "wisdom-repairs/car-body-repairs-diy-001", which is the
+  key Liquid's `articles` object takes. Empty values, articles that don't exist (deleted, unpublished,
+  misspelled) and a second value pointing at the same article are skipped.
+
+  0 articles → nothing is rendered (a hint shows in the theme editor only).
+  1 article  → "Cards": one wide feature card (image left, text right; stacked on mobile).
+               "Compact": one full-width row with a thumbnail.
+  2 articles → two equal cards / rows side by side (stacked on mobile).
+
+  Card markup: snippets/moobi-product-article-card.liquid.
+{%- endcomment -%}
+{%- liquid
+  assign handle_1 = product.metafields.my_fields.article_01.value | strip
+  assign handle_2 = product.metafields.my_fields.article_02.value | strip
+
+  assign article_1 = nil
+  assign article_2 = nil
+  if handle_1 != blank
+    assign article_1 = articles[handle_1]
+  endif
+  if handle_2 != blank
+    assign article_2 = articles[handle_2]
+  endif
+
+  if article_1 != blank and article_2 != blank and article_1.id == article_2.id
+    assign article_2 = nil
+  endif
+  if article_1 == blank and article_2 != blank
+    assign article_1 = article_2
+    assign handle_1 = handle_2
+    assign article_2 = nil
+  endif
+
+  assign article_count = 0
+  if article_1 != blank
+    assign article_count = 1
+    if article_2 != blank
+      assign article_count = 2
+    endif
+  endif
+
+  assign card_style = section.settings.card_style | default: 'cards'
+  if card_style == 'cards'
+    if article_count == 1
+      assign card_layout = 'feature'
+    else
+      assign card_layout = 'stacked'
+    endif
+  else
+    assign card_layout = 'compact'
+  endif
+-%}
+
+{%- if article_count > 0 -%}
+  {%- style -%}
+    .section--{{ section.id }} {
+      padding-top: calc({{ section.settings.padding_top }}px * var(--mobile-padding-ratio));
+      padding-bottom: calc({{ section.settings.padding_bottom }}px * var(--mobile-padding-ratio));
+      /* Same grey as the Product details panels (snippets/product-faq-table.liquid): the scheme's text colour at 5% over its background */
+      background-color: rgb(var(--color-background));
+      background-image: linear-gradient(rgb(var(--color-text-no-alpha) / 0.05), rgb(var(--color-text-no-alpha) / 0.05));
+    }
+    @media (min-width: 768px) {
+      .section--{{ section.id }} {
+        padding-top: {{ section.settings.padding_top }}px;
+        padding-bottom: {{ section.settings.padding_bottom }}px;
+      }
+    }
+    .section--{{ section.id }} .moobi-articles__header { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; }
+    .section--{{ section.id }} .moobi-articles__subheading {
+      margin: 0; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgb(var(--color-link));
+    }
+    .section--{{ section.id }} .moobi-articles__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    @media (min-width: 768px) {
+      .section--{{ section.id }} .moobi-articles__list--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+      .section--{{ section.id }} .moobi-articles__list--compact.moobi-articles__list--2 { gap: 1.5rem; }
+    }
+  {%- endstyle -%}
+
+  {{ 'section__product-articles.css' | asset_url | stylesheet_tag }}
+
+  {% render 'section-divider' %}
+
+  <div class="section--{{ section.id }} moobi-articles color-{{ section.settings.color_scheme_light }} dark-color-{{ section.settings.color_scheme_dark }}">
+    <div class="{{ section.settings.section_width }}">
+      {%- if section.settings.subheading != blank or section.settings.heading != blank -%}
+        <div class="moobi-articles__header text-{{ section.settings.heading_alignment }}">
+          {%- if section.settings.subheading != blank -%}
+            <p class="moobi-articles__subheading">{{ section.settings.subheading }}</p>
+          {%- endif -%}
+          {%- if section.settings.heading != blank -%}
+            <h2 class="heading-{{ section.settings.heading_size }} block moobi-articles__heading">{{ section.settings.heading }}</h2>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="moobi-articles__list moobi-articles__list--{{ article_count }} moobi-articles__list--{{ card_style }}">
+        {%- assign blog_handle = handle_1 | split: '/' | first -%}
+        {% render 'moobi-product-article-card',
+          article: article_1,
+          blog_title: blogs[blog_handle].title,
+          layout: card_layout,
+          card_scheme_light: section.settings.card_scheme_light,
+          card_scheme_dark: section.settings.card_scheme_dark,
+          show_image: section.settings.show_image,
+          show_blog: section.settings.show_blog,
+          show_date: section.settings.show_date,
+          show_excerpt: section.settings.show_excerpt,
+          link_label: section.settings.link_label,
+          image_ratio: section.settings.image_ratio,
+          index: 1
+        %}
+        {%- if article_count == 2 -%}
+          {%- assign blog_handle = handle_2 | split: '/' | first -%}
+          {% render 'moobi-product-article-card',
+            article: article_2,
+            blog_title: blogs[blog_handle].title,
+            layout: card_layout,
+            card_scheme_light: section.settings.card_scheme_light,
+            card_scheme_dark: section.settings.card_scheme_dark,
+            show_image: section.settings.show_image,
+            show_blog: section.settings.show_blog,
+            show_date: section.settings.show_date,
+            show_excerpt: section.settings.show_excerpt,
+            link_label: section.settings.link_label,
+            image_ratio: section.settings.image_ratio,
+            index: 2
+          %}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- elsif request.design_mode -%}
+  <div class="page-width py-6 text-center">
+    <p>Product articles: this product has no article in my_fields.article_01 / article_02 (or the handles don't match a published article), so the section is hidden. Preview a product that has them.</p>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product articles",
+  "tag": "section",
+  "class": "maximize-section section-product-articles",
+  "limit": 1,
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows the articles in the product metafields my_fields.article_01 and my_fields.article_02 (value: blog-handle/article-handle). Hidden when the product has none."
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "default": "From our blog",
+      "label": "t:global.text.subheading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Related articles",
+      "label": "t:global.text.heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:global.text.heading_size",
+      "options": [
+        { "value": "small", "label": "t:global.size.small" },
+        { "value": "medium", "label": "t:global.size.medium" },
+        { "value": "large", "label": "t:global.size.large" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Cards"
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "Card style",
+      "options": [
+        { "value": "cards", "label": "Cards (1 article: wide feature card)" },
+        { "value": "compact", "label": "Compact rows" }
+      ],
+      "default": "cards"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "default": true,
+      "label": "Show image"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "16-9", "label": "16:9" },
+        { "value": "16-10", "label": "16:10" },
+        { "value": "4-3", "label": "4:3" },
+        { "value": "1-1", "label": "1:1" }
+      ],
+      "default": "16-10"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_blog",
+      "default": true,
+      "label": "Show blog name"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "default": true,
+      "label": "Show date"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "default": true,
+      "label": "Show excerpt"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "default": "Read article",
+      "label": "Link label"
+    },
+    {
+      "type": "header",
+      "content": "t:global.header.colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme_light",
+      "default": "scheme-1",
+      "label": "t:global.colors.color_scheme_light"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme_dark",
+      "default": "scheme-2",
+      "label": "t:global.colors.color_scheme_dark"
+    },
+    {
+      "type": "color_scheme",
+      "id": "card_scheme_light",
+      "default": "scheme-1",
+      "label": "Card color scheme"
+    },
+    {
+      "type": "color_scheme",
+      "id": "card_scheme_dark",
+      "default": "scheme-2",
+      "label": "Card color scheme (dark mode)"
+    },
+    {
+      "type": "header",
+      "content": "t:global.header.section_layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:global.section.section_width.label",
+      "options": [
+        { "label": "t:global.section.section_width.option_1", "value": "page-width" },
+        { "label": "t:global.section.section_width.option_2", "value": "full-width" },
+        { "label": "t:global.section.section_width.option_3", "value": "full-width-padded" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:global.section.top_padding",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:global.section.bottom_padding",
+      "default": 64
+    },
+    {
+      "type": "checkbox",
+      "id": "show_section_divider",
+      "label": "t:global.section.show_section_divider",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product articles",
+      "category": "t:global.category.storytelling"
+    }
+  ]
+}
+{% endschema %}

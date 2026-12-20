@@ -5,6 +5,9 @@
  * Requires assets/typesense.min.js (typesense-js 3.x, exposes global `Typesense`)
  * to be loaded BEFORE this script.
  * Exposes globals: `extendedTSClient`, `moobiTypeSenseClient`.
+ *
+ * ExtendedTypesenseClient.multiSearch only needs `config` and fetch — it works on pages
+ * that don't load typesense.min.js.
  * ========================================================================== */
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
@@ -19,6 +22,30 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 // ExtendedTypesenseClient
 // ---------------------------------------------------------------------------
 class ExtendedTypesenseClient {
+    /**
+     * One search through POST /multi_search (POST: a vector is too long for a GET query string).
+     * Uses only `config` + fetch. Throws on HTTP errors and on a search error.
+     */
+    // A static method, not an async arrow field: tsc (es2016) emits a global `var _a` class alias
+    // for async static arrow fields, which collides across these non-module scripts.
+    static multiSearch(search) {
+        return __awaiter(this, void 0, void 0, function* () {
+            var _a;
+            const node = ExtendedTypesenseClient.config.nodes[0];
+            const response = yield fetch(`${node.protocol}://${node.host}:${node.port}/multi_search`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-TYPESENSE-API-KEY': ExtendedTypesenseClient.config.apiKey },
+                body: JSON.stringify({ searches: [search] })
+            });
+            if (!response.ok)
+                throw new Error(`multi_search HTTP ${response.status}`);
+            const data = yield response.json();
+            const result = (_a = data.results) === null || _a === void 0 ? void 0 : _a[0];
+            if (!result || result.error)
+                throw new Error(`multi_search: ${(result === null || result === void 0 ? void 0 : result.error) || 'no result'}`);
+            return result.hits || [];
+        });
+    }
     constructor() {
         /** null when the Typesense library is not loaded yet; created lazily on first search. */
         this.client = null;
@@ -69,6 +96,8 @@ ExtendedTypesenseClient.config = {
     apiKey: 'itq7jicFo1XypYg2paZKPQx0qxJFgbG6',
     connectionTimeoutSeconds: 2
 };
+/** Smart collections with a 1536-d embedding in field `vec`; document id = Shopify collection id. */
+ExtendedTypesenseClient.SMART_COLLECTIONS_VEC = 'smartCollections_vec';
 ExtendedTypesenseClient.createClient = () => {
     if (typeof Typesense === 'undefined' || !(Typesense === null || Typesense === void 0 ? void 0 : Typesense.SearchClient)) {
         console.warn('[ExtendedTypesenseClient] Typesense library not loaded (assets/typesense.min.js)');
