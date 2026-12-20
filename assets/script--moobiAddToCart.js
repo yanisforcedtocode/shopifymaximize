@@ -17,6 +17,7 @@
  *
  * Usage (Liquid):
  *   <moobi-add-to-cart data-variant-id="{{ variant.id }}" data-properties='{"Wiper Adaptor":"B1"}'></moobi-add-to-cart>
+ *   data-button-style="secondary" (buttonStyle) uses the theme's secondary button instead of the primary one.
  *
  * -----------------------------------------------------------------------------
  * Same as xProductForm (assets/product-form.js) — the cart side of an add:
@@ -61,7 +62,8 @@ class MoobiAddToCart extends HTMLElement {
             const button = document.createElement('button');
             button.type = 'button';
             // Theme button classes (assets/buttons.css) — follows the theme's button settings.
-            button.className = `moobi-add-to-cart__button button button-primary rounded-corners-md ${this.dataset.buttonClass || ''}`.trim();
+            const style = this.dataset.buttonStyle === 'secondary' ? 'button-secondary' : 'button-primary';
+            button.className = `moobi-add-to-cart__button button ${style} rounded-corners-md ${this.dataset.buttonClass || ''}`.trim();
             button.disabled = !this.variantId;
             const label = document.createElement('span');
             label.className = 'moobi-add-to-cart__label';
@@ -265,6 +267,8 @@ MoobiAddToCart.create = (options) => {
         el.dataset.closeClosest = options.closeClosest;
     if (options.buttonClass)
         el.dataset.buttonClass = options.buttonClass;
+    if (options.buttonStyle)
+        el.dataset.buttonStyle = options.buttonStyle;
     return el;
 };
 MoobiAddToCart.define = () => {

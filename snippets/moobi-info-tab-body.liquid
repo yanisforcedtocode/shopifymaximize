@@ -1,0 +1,46 @@
+{%- comment -%}
+  [CUSTOM] Body of one Info tab block (snippets/moobi-info-tabs.liquid): content, image 1,
+  content after image 1, image 2 — each only when set.
+
+  Accepts:
+  - tab: {Object} the info_tab block
+  - layout: {String} 'stack' (default: everything in one column) | 'pairs' (guide sections:
+    content + image 1 and content after image 1 + image 2 as two pairs, side by side on desktop)
+{%- endcomment -%}
+{%- liquid
+  assign tab_alt = tab.settings.heading | escape
+  if layout == 'pairs'
+    assign image_sizes = '(min-width: 990px) 360px, (min-width: 750px) 30vw, 100vw'
+  else
+    assign image_sizes = '(min-width: 990px) 400px, (min-width: 750px) 33vw, 100vw'
+  endif
+  assign has_pair_2 = false
+  if tab.settings.content_2 != blank or tab.settings.image_2 != blank
+    assign has_pair_2 = true
+  endif
+-%}
+{%- capture pair_1 -%}
+  {%- if tab.settings.content != blank -%}
+    <div class="moobi-info-tabs__content rte">{{ tab.settings.content }}</div>
+  {%- endif -%}
+  {%- if tab.settings.image_1 != blank -%}
+    {{ tab.settings.image_1 | image_url: width: 1200 | image_tag: loading: 'lazy', class: 'moobi-info-tabs__image', sizes: image_sizes, widths: '400, 600, 800, 1200', alt: tab.settings.image_1.alt | default: tab_alt }}
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture pair_2 -%}
+  {%- if tab.settings.content_2 != blank -%}
+    <div class="moobi-info-tabs__content rte">{{ tab.settings.content_2 }}</div>
+  {%- endif -%}
+  {%- if tab.settings.image_2 != blank -%}
+    {{ tab.settings.image_2 | image_url: width: 1200 | image_tag: loading: 'lazy', class: 'moobi-info-tabs__image', sizes: image_sizes, widths: '400, 600, 800, 1200', alt: tab.settings.image_2.alt | default: tab_alt }}
+  {%- endif -%}
+{%- endcapture -%}
+{%- if layout == 'pairs' -%}
+  <div class="moobi-info-tabs__pairs{% if has_pair_2 %} moobi-info-tabs__pairs--two{% endif %}">
+    {%- if pair_1 != blank -%}<div class="moobi-info-tabs__pair">{{ pair_1 }}</div>{%- endif -%}
+    {%- if pair_2 != blank -%}<div class="moobi-info-tabs__pair">{{ pair_2 }}</div>{%- endif -%}
+  </div>
+{%- else -%}
+  {{- pair_1 -}}
+  {{- pair_2 -}}
+{%- endif -%}

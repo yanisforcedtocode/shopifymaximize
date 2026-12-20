@@ -1,0 +1,217 @@
+{%- comment -%}
+  [CUSTOM] "Info tabs" group of sections/product-details.liquid (e.g. the touch-up pen colour guide).
+
+  The group block (info_tabs) shows the Info tab blocks (info_tab) that follow it in the section,
+  up to the next block of another type:
+  - show_as "guide":         a collapsible box (native <details>), three per row on desktop.
+  - show_as "guide_section": a tab inside the nearest Guide above it. A guide with sections spans
+                             the full width: its own content/images on the left, its sections as
+                             tabs on the right (each section: content + image 1, content after
+                             image 1 + image 2, side by side). Mobile: no tabs, each section is a
+                             collapsed row. Without a Guide above: not shown.
+  - show_as "brand":         a chip; the selected chip's panel shows its content (a colour table).
+  - show_as "link":          a chip that links to another page (e.g. HONDA 專頁).
+  The panel's "N 個顏色" count is the number of /cart/add links in the content.
+  The brand part ("2. 選擇汽車品牌") renders only on the product whose handle is set in the group
+  block ("Show brands only on product", default atelier-99-touch-up-pen; blank = every product).
+
+  Accepts:
+  - block: {Object} the info_tabs block
+  - section: {Object} the section
+  - start: {Number} forloop.index of the info_tabs block (its Info tab blocks start there)
+
+  Script: assets/script--moobiInfoTabs.js (brand chips, guide section tabs, AJAX add to cart, theme editor).
+  Styles: assets/moobi-info-tabs.css (compilables/scss/moobi-info-tabs.scss).
+{%- endcomment -%}
+{%- liquid
+  assign guide_count = 0
+  assign brand_count = 0
+  assign link_count = 0
+  assign orphan_sections = 0
+  assign first_brand_id = ''
+  assign selected_id = ''
+  assign current_guide = ''
+  # ",guideId:sectionId," for every guide section, so a guide can find its own sections
+  assign section_links = ','
+  for tab in section.blocks offset: start
+    if tab.type != 'info_tab'
+      break
+    endif
+    case tab.settings.show_as
+      when 'guide'
+        assign guide_count = guide_count | plus: 1
+        assign current_guide = tab.id
+      when 'guide_section'
+        if current_guide == blank
+          assign orphan_sections = orphan_sections | plus: 1
+        else
+          assign section_links = section_links | append: current_guide | append: ':' | append: tab.id | append: ','
+        endif
+      when 'link'
+        assign link_count = link_count | plus: 1
+      else
+        assign brand_count = brand_count | plus: 1
+        if first_brand_id == blank
+          assign first_brand_id = tab.id
+        endif
+        if tab.settings.open_by_default and selected_id == blank
+          assign selected_id = tab.id
+        endif
+    endcase
+  endfor
+  if selected_id == blank
+    assign selected_id = first_brand_id
+  endif
+  assign chip_count = brand_count | plus: link_count
+
+  # "2. 選擇汽車品牌" (brand chips + colour tables) only on the product set in the group block
+  # (default atelier-99-touch-up-pen); blank = every product.
+  assign show_brands = true
+  assign brands_handle = block.settings.brands_product_handle | strip
+  if brands_handle != blank and product.handle != brands_handle
+    assign show_brands = false
+  endif
+-%}
+{{ 'moobi-info-tabs.css' | asset_url | stylesheet_tag }}
+<moobi-info-tabs class="moobi-info-tabs" {{ block.shopify_attributes }}>
+  {%- if block.settings.heading != blank -%}
+    <p class="moobi-info-tabs__heading h4 heading-{{ block.settings.heading_size }} block-title-size">{{ block.settings.heading }}</p>
+  {%- endif -%}
+
+  {%- if guide_count > 0 -%}
+    <div class="moobi-info-tabs__group">
+      {%- if block.settings.guides_label != blank -%}
+        <p class="moobi-info-tabs__label">{{ block.settings.guides_label }}</p>
+      {%- endif -%}
+      <div class="moobi-info-tabs__guides">
+        {%- for tab in section.blocks offset: start -%}
+          {%- if tab.type != 'info_tab' -%}{%- break -%}{%- endif -%}
+          {%- if tab.settings.show_as == 'guide' -%}
+            {%- liquid
+              assign section_count = 0
+              assign first_section = ''
+              assign selected_section = ''
+              for item in section.blocks offset: start
+                if item.type != 'info_tab'
+                  break
+                endif
+                assign needle = ',' | append: tab.id | append: ':' | append: item.id | append: ','
+                if section_links contains needle
+                  assign section_count = section_count | plus: 1
+                  if first_section == blank
+                    assign first_section = item.id
+                  endif
+                  if item.settings.open_by_default and selected_section == blank
+                    assign selected_section = item.id
+                  endif
+                endif
+              endfor
+              if selected_section == blank
+                assign selected_section = first_section
+              endif
+            -%}
+            {%- capture own_body -%}{%- render 'moobi-info-tab-body', tab: tab -%}{%- endcapture -%}
+            <details class="moobi-info-tabs__guide{% if section_count > 0 %} moobi-info-tabs__guide--sections{% endif %}" data-info-tab="{{ tab.id }}" {% if tab.settings.open_by_default %}open{% endif %} {{ tab.shopify_attributes }}>
+              <summary class="moobi-info-tabs__summary">
+                <span>{{ tab.settings.heading }}</span>
+                <svg class="moobi-info-tabs__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+              </summary>
+              {%- if section_count > 0 -%}
+                <div class="moobi-info-tabs__body moobi-info-tabs__guide-layout{% if own_body == blank %} moobi-info-tabs__guide-layout--sections-only{% endif %}">
+                  {%- if own_body != blank -%}
+                    <div class="moobi-info-tabs__guide-main">{{ own_body }}</div>
+                  {%- endif -%}
+                  <div class="moobi-info-tabs__sections" data-info-sections>
+                    <div class="moobi-info-tabs__section-tabs" role="tablist" aria-label="{{ tab.settings.heading | escape }}">
+                      {%- for item in section.blocks offset: start -%}
+                        {%- if item.type != 'info_tab' -%}{%- break -%}{%- endif -%}
+                        {%- assign needle = ',' | append: tab.id | append: ':' | append: item.id | append: ',' -%}
+                        {%- if section_links contains needle -%}
+                          <button type="button" role="tab" class="moobi-info-tabs__section-tab" id="InfoTabSectionTab-{{ item.id }}" data-info-section="{{ item.id }}" aria-controls="InfoTabSection-{{ item.id }}" aria-selected="{% if item.id == selected_section %}true{% else %}false{% endif %}" tabindex="{% if item.id == selected_section %}0{% else %}-1{% endif %}" {{ item.shopify_attributes }}>
+                            {{- item.settings.heading -}}
+                          </button>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </div>
+                    {%- for item in section.blocks offset: start -%}
+                      {%- if item.type != 'info_tab' -%}{%- break -%}{%- endif -%}
+                      {%- assign needle = ',' | append: tab.id | append: ':' | append: item.id | append: ',' -%}
+                      {%- if section_links contains needle -%}
+                        <div class="moobi-info-tabs__section-panel" role="tabpanel" id="InfoTabSection-{{ item.id }}" aria-labelledby="InfoTabSectionTab-{{ item.id }}" data-info-section-panel="{{ item.id }}" {% unless item.id == selected_section %}hidden{% endunless %}>
+                          {%- comment -%} Mobile: the tabs are hidden and each section is a collapsed row (toggle + body). {%- endcomment -%}
+                          <button type="button" class="moobi-info-tabs__section-toggle" data-info-section-toggle="{{ item.id }}" aria-expanded="false" aria-controls="InfoTabSectionBody-{{ item.id }}">
+                            <span>{{ item.settings.heading }}</span>
+                            <svg class="moobi-info-tabs__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+                          </button>
+                          <div class="moobi-info-tabs__section-body" id="InfoTabSectionBody-{{ item.id }}">
+                            {%- render 'moobi-info-tab-body', tab: item, layout: 'pairs' -%}
+                          </div>
+                        </div>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+                </div>
+              {%- else -%}
+                <div class="moobi-info-tabs__body">{{ own_body }}</div>
+              {%- endif -%}
+            </details>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if orphan_sections > 0 and request.design_mode -%}
+    <p class="moobi-info-tabs__hint">{{ orphan_sections }} Guide section block(s) are hidden: move them below a Guide block.</p>
+  {%- endif -%}
+
+  {%- if chip_count > 0 and show_brands == false and request.design_mode -%}
+    <p class="moobi-info-tabs__hint">{{ block.settings.brands_label | default: 'Brands' }}: hidden on this product (shown only on product &quot;{{ brands_handle }}&quot;).</p>
+  {%- endif -%}
+
+  {%- if chip_count > 0 and show_brands -%}
+    <div class="moobi-info-tabs__group">
+      {%- if block.settings.brands_label != blank -%}
+        <p class="moobi-info-tabs__label" id="InfoTabsBrands-{{ block.id }}">{{ block.settings.brands_label }}</p>
+      {%- endif -%}
+      <div class="moobi-info-tabs__chips" role="group"{% if block.settings.brands_label != blank %} aria-labelledby="InfoTabsBrands-{{ block.id }}"{% endif %}>
+        {%- for tab in section.blocks offset: start -%}
+          {%- if tab.type != 'info_tab' -%}{%- break -%}{%- endif -%}
+          {%- case tab.settings.show_as -%}
+            {%- when 'guide', 'guide_section' -%}
+            {%- when 'link' -%}
+              <a class="moobi-info-tabs__chip moobi-info-tabs__chip--link" href="{{ tab.settings.link | default: '#' }}" {{ tab.shopify_attributes }}>
+                {{- tab.settings.heading -}}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+            {%- else -%}
+              <button type="button" class="moobi-info-tabs__chip" data-info-chip="{{ tab.id }}" aria-pressed="{% if tab.id == selected_id %}true{% else %}false{% endif %}" aria-controls="InfoTabPanel-{{ tab.id }}" {{ tab.shopify_attributes }}>
+                {{- tab.settings.heading -}}
+              </button>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+
+      {%- for tab in section.blocks offset: start -%}
+        {%- if tab.type != 'info_tab' -%}{%- break -%}{%- endif -%}
+        {%- if tab.settings.show_as == 'brand' -%}
+          {%- assign colour_count = tab.settings.content | split: '/cart/add' | size | minus: 1 -%}
+          <div class="moobi-info-tabs__panel" id="InfoTabPanel-{{ tab.id }}" data-info-panel="{{ tab.id }}" {% unless tab.id == selected_id %}hidden{% endunless %}>
+            <div class="moobi-info-tabs__panel-head">
+              <p class="moobi-info-tabs__panel-title">{{ tab.settings.heading }} {{ block.settings.panel_suffix }}</p>
+              {%- if colour_count > 0 and block.settings.count_label != blank -%}
+                <span class="moobi-info-tabs__count">{{ colour_count }} {{ block.settings.count_label }}</span>
+              {%- endif -%}
+            </div>
+            {%- render 'moobi-info-tab-body', tab: tab -%}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  {%- if guide_count == 0 and chip_count == 0 and request.design_mode -%}
+    <p class="moobi-info-tabs__hint">Info tabs: add Info tab blocks right after this block.</p>
+  {%- endif -%}
+</moobi-info-tabs>
+<script src="{{ 'script--moobiInfoTabs.js' | asset_url }}" defer="defer"></script>

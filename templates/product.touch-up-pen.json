@@ -1,0 +1,1455 @@
+/*
+ * [CUSTOM] product.touch-up-pen — product template for the 99工房 touch-up pen (atelier-99-touch-up-pen).
+ * A copy of product.json plus the "Info tabs" group in Product details (詳盡資料: colour guides and
+ * per-brand colour tables with add-to-cart buttons), which replaces the old theme's <h4>-split description.
+ * Assign it in Shopify admin: Products > the product > Theme template > touch-up-pen.
+ */
+{
+  "sections": {
+    "media_with_text_BQfEPC": {
+      "type": "media-with-text",
+      "blocks": {
+        "group_dyQbz6": {
+          "type": "_group",
+          "name": "Content",
+          "settings": {
+            "desktop_direction": "row",
+            "mobile_direction": "col",
+            "desktop_vertical_alignment": "center",
+            "mobile_vertical_alignment": "center",
+            "desktop_horizontal_alignment": "center",
+            "mobile_horizontal_alignment": "center",
+            "width": "custom",
+            "desktop_group_width": 100,
+            "mobile_group_width": 100,
+            "height": "fit",
+            "desktop_group_height": 100,
+            "mobile_group_height": 100,
+            "background_media": "none",
+            "overlay_opacity": 20,
+            "group_link": "",
+            "open_new_window": false,
+            "gap": 0,
+            "device_inner_padding": "desktop",
+            "inner_padding_vertical_desktop": 0,
+            "inner_padding_horizontal_desktop": 0,
+            "inner_padding_vertical_mobile": 0,
+            "inner_padding_horizontal_mobile": 0,
+            "spacing_choose_device": "desktop",
+            "desktop_padding_top": 0,
+            "desktop_padding_bottom": 0,
+            "desktop_padding_left": 0,
+            "desktop_padding_right": 0,
+            "mobile_padding_top": 0,
+            "mobile_padding_bottom": 0,
+            "mobile_padding_left": 0,
+            "mobile_padding_right": 0,
+            "show_border": false,
+            "show_border_mobile": false,
+            "color_scheme_light": "scheme-8",
+            "color_scheme_dark": "scheme-8"
+          },
+          "blocks": {
+            "group_AgjL6e": {
+              "type": "_group",
+              "name": "text",
+              "settings": {
+                "desktop_direction": "col",
+                "mobile_direction": "col",
+                "desktop_vertical_alignment": "center",
+                "mobile_vertical_alignment": "center",
+                "desktop_horizontal_alignment": "center",
+                "mobile_horizontal_alignment": "center",
+                "width": "custom",
+                "desktop_group_width": 100,
+                "mobile_group_width": 100,
+                "height": "fit",
+                "desktop_group_height": 100,
+                "mobile_group_height": 100,
+                "background_media": "none",
+                "overlay_opacity": 20,
+                "group_link": "",
+                "open_new_window": false,
+                "gap": 0,
+                "device_inner_padding": "desktop",
+                "inner_padding_vertical_desktop": 0,
+                "inner_padding_horizontal_desktop": 0,
+                "inner_padding_vertical_mobile": 0,
+                "inner_padding_horizontal_mobile": 0,
+                "spacing_choose_device": "desktop",
+                "desktop_padding_top": 0,
+                "desktop_padding_bottom": 0,
+                "desktop_padding_left": 0,
+                "desktop_padding_right": 0,
+                "mobile_padding_top": 0,
+                "mobile_padding_bottom": 0,
+                "mobile_padding_left": 0,
+                "mobile_padding_right": 0,
+                "show_border": false,
+                "show_border_mobile": false,
+                "color_scheme_light": "scheme-8",
+                "color_scheme_dark": "scheme-8"
+              },
+              "blocks": {
+                "heading_CEAU7p": {
+                  "type": "heading",
+                  "name": "Heading",
+                  "settings": {
+                    "heading": "Combo Up [Savings Up To $1060+]",
+                    "heading_tag": "h2",
+                    "heading_size": "custom",
+                    "desktop_font_size": 24,
+                    "mobile_font_size": 16,
+                    "line_height": 140,
+                    "highlight_effect": "text-color-change",
+                    "text_transform": "none",
+                    "spacing_choose_device": "mobile",
+                    "desktop_padding_top": 0,
+                    "desktop_padding_bottom": 0,
+                    "desktop_padding_left": 0,
+                    "desktop_padding_right": 0,
+                    "mobile_padding_top": 0,
+                    "mobile_padding_bottom": 0,
+                    "mobile_padding_left": 0,
+                    "mobile_padding_right": 0
+                  },
+                  "blocks": {}
+                },
+                "text_LwhL3R": {
+                  "type": "text",
+                  "name": "Text",
+                  "settings": {
+                    "text": "<p>The more you add, the more you'll save!</p>",
+                    "text_size": "medium",
+                    "desktop_font_size": 14,
+                    "mobile_font_size": 14,
+                    "line_height": 140,
+                    "highlight_effect": "underline",
+                    "text_transform": "none",
+                    "number_of_lines_shown": "none",
+                    "read_more_label": "Read more",
+                    "see_less_label": "See less",
+                    "spacing_choose_device": "desktop",
+                    "desktop_padding_top": 0,
+                    "desktop_padding_bottom": 0,
+                    "desktop_padding_left": 0,
+                    "desktop_padding_right": 0,
+                    "mobile_padding_top": 0,
+                    "mobile_padding_bottom": 0,
+                    "mobile_padding_left": 0,
+                    "mobile_padding_right": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "heading_CEAU7p",
+                "text_LwhL3R"
+              ]
+            }
+          },
+          "block_order": [
+            "group_AgjL6e"
+          ]
+        }
+      },
+      "block_order": [
+        "group_dyQbz6"
+      ],
+      "name": "Banner-custom",
+      "settings": {
+        "section_width": "full-width-padded",
+        "desktop_direction": "row",
+        "mobile_direction": "col",
+        "background_media": "image",
+        "overlay_opacity": 10,
+        "desktop_aspect_ratio": "none",
+        "desktop_aspect_ratio_custom": "",
+        "mobile_aspect_ratio": "none",
+        "mobile_aspect_ratio_custom": "",
+        "padding_top": 20,
+        "padding_bottom": 20,
+        "gap": 32,
+        "show_section_divider": false,
+        "color_scheme_light": "scheme-8",
+        "color_scheme_dark": "scheme-8"
+      }
+    },
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "free_shipping_mbFree": {
+          "type": "free_shipping",
+          "settings": {
+            "show_progress": true
+          }
+        },
+        "complementary_G7qPTh": {
+          "type": "complementary",
+          "settings": {
+            "heading": "Pairs well with",
+            "show_tab": true,
+            "max_product_show": 3,
+            "number_product_per_page": 3,
+            "enable_carousel_desktop": false,
+            "enable_carousel_mobile": true,
+            "media_ratio": "1/1",
+            "show_vendor": false,
+            "show_product_rating": false
+          }
+        },
+        "labels_and_badges_Eiedzj": {
+          "type": "labels_and_badges",
+          "settings": {
+            "label_position": "on_product_media"
+          }
+        },
+        "vendor": {
+          "type": "vendor",
+          "settings": {
+            "link_vendor": true,
+            "select_page": "",
+            "link": "",
+            "open_new_window": false
+          }
+        },
+        "product_title": {
+          "type": "product_title",
+          "settings": {
+            "heading_tag": "h1",
+            "heading_size": "medium"
+          }
+        },
+        "space_KKnHzV": {
+          "type": "space",
+          "settings": {
+            "gap": "small"
+          }
+        },
+        "rating_J9ax4R": {
+          "type": "rating",
+          "disabled": true,
+          "settings": {}
+        },
+        "identifier": {
+          "type": "identifier",
+          "disabled": true,
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {
+            "show_tax_and_shipping": false,
+            "text_size_price": 100,
+            "show_sale_label": true,
+            "sale_label_content": "{sale}",
+            "sale_label_light": "rgba(0,0,0,0)",
+            "sale_label_dark": "rgba(0,0,0,0)",
+            "sale_label_text_light": "rgba(0,0,0,0)",
+            "sale_label_text_dark": "rgba(0,0,0,0)"
+          }
+        },
+        "text_PLkYLp": {
+          "type": "text",
+          "settings": {
+            "text": "<p>some text</p>",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "number_of_lines_shown": "large",
+            "read_more_label": "Read more",
+            "see_less_label": "See less"
+          }
+        },
+        "featured_icon_fYWnVt": {
+          "type": "featured_icon",
+          "settings": {
+            "applied_collections": [
+              "audio-entertainment",
+              "cleaning-comfort",
+              "essential-tools-devices",
+              "great-deals",
+              "headphones-earbuds",
+              "home-appliances",
+              "kitchen-electronics",
+              "laptops-tablets",
+              "smart-home",
+              "smartphones-accessories",
+              "wearables-smart-devices",
+              "accessories",
+              "accessories-1"
+            ],
+            "heading_size": "0.7",
+            "icon_size": 20,
+            "border_column": "none",
+            "desktop_layout": "rotating",
+            "mobile_layout": "rotating",
+            "animation": "rise",
+            "auto_rotate_every": 3,
+            "content_alignment": "center",
+            "color_scheme_light": "scheme-8",
+            "color_scheme_dark": "scheme-8",
+            "icon_1": "quality",
+            "another_icon_1": "",
+            "title_1": "",
+            "text_1": "<p>Popular product! <strong>1.6B </strong>people have favorited it!</p>",
+            "link_1": "",
+            "open_new_window_1": false,
+            "icon_2": "exchange",
+            "another_icon_2": "",
+            "title_2": "",
+            "text_2": "<p>Popular product! <strong>356 people </strong>viewed it in the last 24 hours!</p>",
+            "link_2": "",
+            "open_new_window_2": false,
+            "icon_3": "sustainable",
+            "another_icon_3": "",
+            "title_3": "",
+            "text_3": "<p>$20 Coupon Offer!</p>",
+            "link_3": "",
+            "open_new_window_3": false,
+            "icon_4": "payment-secured",
+            "another_icon_4": "",
+            "title_4": "",
+            "text_4": "<p>$100 discount in the cart</p>",
+            "link_4": "",
+            "open_new_window_4": false,
+            "icon_5": "none",
+            "another_icon_5": "",
+            "title_5": "",
+            "text_5": "",
+            "link_5": "",
+            "open_new_window_5": false,
+            "icon_6": "none",
+            "another_icon_6": "",
+            "title_6": "",
+            "text_6": "",
+            "link_6": "",
+            "open_new_window_6": false
+          }
+        },
+        "text_with_icon_4NbixV": {
+          "type": "text_with_icon",
+          "disabled": true,
+          "settings": {
+            "icon": "trending",
+            "another_icon": "",
+            "icon_size": 40,
+            "text": "<p><strong>Most Savings:</strong> Buy 10 or more. GET 10% OFF<br/>Code: [BOAT10]</p>",
+            "highlight_effect": "text-color-change",
+            "text_transform": "none",
+            "background_color_light": "#f2f6fa",
+            "text_light": "rgba(0,0,0,0)",
+            "background_color_dark": "rgba(0,0,0,0)",
+            "text_dark": "rgba(0,0,0,0)"
+          }
+        },
+        "separator_nUa9hN": {
+          "type": "separator",
+          "disabled": true,
+          "settings": {}
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "picker_type": "button",
+            "enable_color_swatches": true,
+            "swatch_size": "small",
+            "show_variant_label": true,
+            "enable_size_chart": false,
+            "size_chart_label": "Size chart",
+            "associated_option_name": "Size",
+            "size_chart_page": ""
+          }
+        },
+        "inventory_status_8LgeE4": {
+          "type": "inventory_status",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_quantity_selector": true,
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient": true,
+            "show_add_to_compare_button": true,
+            "compare_button_label": "",
+            "pickup_availability": true,
+            "pickup_hide_when_pre_order": true,
+            "preorder_button_label": "Pre-order",
+            "preorder_message": "<p>This product will be available for sale in 2 weeks, but you can pre-order now to receive 10% discount!</p>",
+            "preorder_show_dynamic_button": true,
+            "show_background": true,
+            "background_color_light": "rgba(0,0,0,0)",
+            "message_color_light": "rgba(0,0,0,0)",
+            "background_color_dark": "rgba(0,0,0,0)",
+            "message_color_dark": "rgba(0,0,0,0)"
+          }
+        },
+        "text_with_icon_K46hgt": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "warranty",
+            "another_icon": "",
+            "icon_size": 32,
+            "text": "<p><strong>Most popular:</strong> Buy 2 or more. GET 6% OFF. Code: [BOAT6]</p>",
+            "highlight_effect": "text-color-change",
+            "text_transform": "none",
+            "background_color_light": "#ecf7f1",
+            "text_light": "rgba(0,0,0,0)",
+            "background_color_dark": "rgba(0,0,0,0)",
+            "text_dark": "rgba(0,0,0,0)"
+          }
+        },
+        "text_with_icon_7YaxUe": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "quality",
+            "another_icon": "",
+            "icon_size": 32,
+            "text": "<p><strong>Best Value:</strong> Buy 5 or more. GET 8% OFF. Code: [BOAT8]</p>",
+            "highlight_effect": "text-color-change",
+            "text_transform": "none",
+            "background_color_light": "#f2f6fa",
+            "text_light": "rgba(0,0,0,0)",
+            "background_color_dark": "rgba(0,0,0,0)",
+            "text_dark": "rgba(0,0,0,0)"
+          }
+        },
+        "text_with_icon_NaTmBK": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "trending",
+            "another_icon": "",
+            "icon_size": 32,
+            "text": "<p><strong>Most Savings:</strong> Buy 10 or more. GET 10% OFF. Code: [BOAT10]</p>",
+            "highlight_effect": "text-color-change",
+            "text_transform": "none",
+            "background_color_light": "#f2f6fa",
+            "text_light": "rgba(0,0,0,0)",
+            "background_color_dark": "rgba(0,0,0,0)",
+            "text_dark": "rgba(0,0,0,0)"
+          }
+        },
+        "estimate_delivery_MTTqQU": {
+          "type": "estimate_delivery",
+          "settings": {
+            "hide_when_pre_order": false,
+            "message": "<p>Estimated delivery between <strong>earliest_delivery_date and latest_delivery_date.</strong></p>",
+            "enable_tooltip": false,
+            "tooltip_content": "Deliveries to rural areas in Western Australia may take an additional 2–3 business days.",
+            "show_background": false,
+            "background_color_light": "#f2f6fa",
+            "message_color_light": "rgba(0,0,0,0)",
+            "background_color_dark": "rgba(0,0,0,0)",
+            "message_color_dark": "rgba(0,0,0,0)"
+          }
+        },
+        "text_with_icon_1": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "international-shipping",
+            "another_icon": "",
+            "icon_size": 20,
+            "text": "<p>In stock and ready to ship</p>",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "background_color_light": "rgba(0,0,0,0)",
+            "text_light": "rgba(0,0,0,0)",
+            "background_color_dark": "rgba(0,0,0,0)",
+            "text_dark": "rgba(0,0,0,0)"
+          }
+        },
+        "text_with_icon_2": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "free-shipping",
+            "another_icon": "",
+            "icon_size": 20,
+            "text": "<p>Delivered to Los Angeles, CA : Apr 14th - 23rd</p>",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "background_color_light": "rgba(0,0,0,0)",
+            "text_light": "rgba(0,0,0,0)",
+            "background_color_dark": "rgba(0,0,0,0)",
+            "text_dark": "rgba(0,0,0,0)"
+          }
+        },
+        "text_with_icon_3": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "organic",
+            "another_icon": "",
+            "icon_size": 20,
+            "text": "<p>As low as $142/month. Affirm financing</p>",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "background_color_light": "rgba(0,0,0,0)",
+            "text_light": "rgba(0,0,0,0)",
+            "background_color_dark": "rgba(0,0,0,0)",
+            "text_dark": "rgba(0,0,0,0)"
+          }
+        },
+        "text_with_icon_4": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "quality",
+            "another_icon": "",
+            "icon_size": 20,
+            "text": "<p>30 days satisfaction guarantee</p>",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "background_color_light": "rgba(0,0,0,0)",
+            "text_light": "rgba(0,0,0,0)",
+            "background_color_dark": "rgba(0,0,0,0)",
+            "text_dark": "rgba(0,0,0,0)"
+          }
+        },
+        "description_7pUwRw": {
+          "type": "description",
+          "disabled": true,
+          "settings": {
+            "show_in_tab": false,
+            "open_by_default": false,
+            "make_content_center": false,
+            "icon": "authentic",
+            "another_icon": "",
+            "heading": "Description",
+            "number_of_lines_shown": "none",
+            "read_more_label": "Read more",
+            "see_less_label": "See less"
+          }
+        },
+        "text_VTYVwf": {
+          "type": "text",
+          "disabled": true,
+          "settings": {
+            "text": "<h4><em><strong>Offers & Deals</strong></em></h4><ul><li>Multibuy Discounts are Available! <span style=\"text-decoration:underline\">More info<br/></span></li><li>£150 Off Samsung HW-Q600F & HW-S60D Soundbar With Selected Samsung TV <a href=\"/products/tvs-gold-diamond-chain\" title=\"TVs-Gold Diamond Chain\"><span style=\"text-decoration:underline\">More info</span></a><span style=\"text-decoration:underline\"><br/></span></li><li>£200 Off Samsung HWQ800F /HWQS700F /HWS700D /HWS701D /HWS800D Soundbar With Selected Samsung TV <a href=\"/products/ultra-dual-49inch-new-arrival-2024-5k\" title=\"Ultra Dual 49inch New Arrival 2024 5k\"><span style=\"text-decoration:underline\">More info</span></a><span style=\"text-decoration:underline\"><br/></span></li><li>£300 Off Samsung HW-Q930F/HW-Q990F Soundbar With Selected Samsung TV <a href=\"/products/dell-ultra-sharp-32-4k-usb-c-hub-monitor\" title=\"DELL Ultra Sharp 32” 4K USB-C Hub Monitor\"><span style=\"text-decoration:underline\">More info</span></a><span style=\"text-decoration:underline\"><br/></span></li><li>Explore Our Autumn Sale Now! <a href=\"/products/dell-monitor-u4924dw-displa-warranty\" title=\"Dell Monitor U4924DW Displa Warranty\"><span style=\"text-decoration:underline\">More info</span></a></li></ul>",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "number_of_lines_shown": "none",
+            "read_more_label": "Read more",
+            "see_less_label": "See less"
+          }
+        },
+        "space_mUrayz": {
+          "type": "space",
+          "settings": {
+            "gap": "small"
+          }
+        },
+        "collapsible_tab_1": {
+          "type": "collapsible_tab",
+          "settings": {
+            "open_by_default": false,
+            "icon": "none",
+            "another_icon": "",
+            "use_secondary_background": false,
+            "heading": "Price Match",
+            "tab_content": "<p>We check our prices every day to ensure we can bring you the best price possible. In the unlikely case that you have found a cheaper price then please contact us on <a href=\"mailto:support@omnithemes.com\" target=\"_blank\" title=\"mailto:support@omnithemes.com\">support@omnithemes.com </a>and we'll do our best to answer your query right away!</p>",
+            "highlight_effect": "underline",
+            "text_transform": "none"
+          }
+        },
+        "collapsible_tab_HXkwRD": {
+          "type": "collapsible_tab",
+          "settings": {
+            "open_by_default": false,
+            "icon": "none",
+            "another_icon": "",
+            "use_secondary_background": false,
+            "heading": "Multibuy Discounts",
+            "tab_content": "<p>Planning to purchase multiple electrical appliances or household electronics?</p><p>We offer exclusive multibuy discounts with customised package pricing when you order two or more products together.</p><p>Call us on (+84) 123 4567 or visit our <a href=\"/collections\" target=\"_blank\" title=\"All collections\">Multibuy Discounts page</a> for full details and to request your tailored quote today.</p>",
+            "highlight_effect": "underline",
+            "text_transform": "none"
+          }
+        },
+        "collapsible_tab_2": {
+          "type": "collapsible_tab",
+          "settings": {
+            "open_by_default": false,
+            "icon": "none",
+            "another_icon": "",
+            "use_secondary_background": false,
+            "heading": "Finance",
+            "tab_content": "<p><strong>We've partnered up with Dopple!</strong></p><p><strong>Why use Dopple?</strong></p><ul><li>Clear application process</li><li>Friendly UK support team</li><li>For Baskets Big and Small</li><li>More Choice</li></ul><p><strong>How does it work?</strong></p><ul><li>Add your purchase to cart</li><li>Select Dopple at the checkout</li><li>Complete Dopple application</li><li>Compare any available finance options</li></ul>",
+            "highlight_effect": "underline",
+            "text_transform": "none"
+          }
+        },
+        "collapsible_tab_T83VWR": {
+          "type": "collapsible_tab",
+          "settings": {
+            "open_by_default": false,
+            "icon": "none",
+            "another_icon": "",
+            "use_secondary_background": false,
+            "heading": "Delivery Information",
+            "tab_content": "<p>The standard delivery from Monday to Friday is FREE<br/>The express delivery from Monday to Friday is £14.99<br/>The saturday delivery is £29.99<br/>The sunday delivery is £34.99</p>",
+            "highlight_effect": "underline",
+            "text_transform": "none"
+          }
+        },
+        "collapsible_tab_UL3rrw": {
+          "type": "collapsible_tab",
+          "settings": {
+            "open_by_default": false,
+            "icon": "none",
+            "another_icon": "",
+            "use_secondary_background": false,
+            "heading": "Flexible Delivery",
+            "tab_content": "<p>We know that you expect your goods to be delivered promptly and efficiently. That’s why we have made it a priority at electricshop.com to deliver your goods as quickly as possible using our fast, efficient delivery service which comes direct to your home and is FREE for most items!<br/><br/>- We deliver seven days a week <br/>- Standard deliveries are despatched via specialist carriers and are normally delivered within 3-5 working days. <br/>- Express deliveries are dispatched same day (if ordered before 14:30) for delivery within 1-2 working days.<br/>- For weekend deliveries, orders need to be placed by 14:30 on Friday.<br/>- Larger Items are despatched using our team of specialist nationwide carriers. You will be contacted within 48 hours verifying your order and an estimated delivery date.<br/>- Deliveries direct from manufacturers or suppliers can take a little longer but we will keep you informed and updated.</p>",
+            "highlight_effect": "underline",
+            "text_transform": "none"
+          }
+        },
+        "social_sharing": {
+          "type": "social_sharing",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "complementary_G7qPTh",
+        "labels_and_badges_Eiedzj",
+        "vendor",
+        "product_title",
+        "space_KKnHzV",
+        "rating_J9ax4R",
+        "identifier",
+        "price",
+        "text_PLkYLp",
+        "featured_icon_fYWnVt",
+        "text_with_icon_4NbixV",
+        "separator_nUa9hN",
+        "variant_picker",
+        "inventory_status_8LgeE4",
+        "buy_buttons",
+        "free_shipping_mbFree",
+        "text_with_icon_K46hgt",
+        "text_with_icon_7YaxUe",
+        "text_with_icon_NaTmBK",
+        "estimate_delivery_MTTqQU",
+        "text_with_icon_1",
+        "text_with_icon_2",
+        "text_with_icon_3",
+        "text_with_icon_4",
+        "description_7pUwRw",
+        "text_VTYVwf",
+        "space_mUrayz",
+        "collapsible_tab_1",
+        "collapsible_tab_HXkwRD",
+        "collapsible_tab_2",
+        "collapsible_tab_T83VWR",
+        "collapsible_tab_UL3rrw",
+        "social_sharing"
+      ],
+      "settings": {
+        "enable_sticky_content": true,
+        "make_content_center": false,
+        "desktop_media_width": "large",
+        "desktop_layout": "2_columns",
+        "desktop_carousel_option": "dot",
+        "desktop_carousel_position": "left",
+        "enable_desktop_carousel_overlay": true,
+        "show_navigation_arrows": true,
+        "mobile_carousel_option": "dot",
+        "media_ratio": "1/1",
+        "show_media_with_variant_selected": true,
+        "option_to_classify_variant_media": "{{ product.metafields.my_fields.article_01.value }}",
+        "zoom_effect": "magnifier",
+        "show_sound_control": false,
+        "enable_video_autoplay": true,
+        "enable_microdata": true,
+        "show_breadcrumbs": true,
+        "sticky_add_to_cart_style": "bottom_bar",
+        "sticky_add_to_cart_show_quantity": false,
+        "section_width": "full-width",
+        "padding_top": 16,
+        "padding_bottom": 0,
+        "show_section_divider": false
+      }
+    },
+    "product_articles": {
+      "type": "product-articles",
+      "settings": {
+        "subheading": "From our blog",
+        "heading": "Related articles",
+        "heading_size": "medium",
+        "heading_alignment": "left",
+        "card_style": "compact",
+        "show_image": true,
+        "image_ratio": "16-10",
+        "show_blog": true,
+        "show_date": true,
+        "show_excerpt": true,
+        "link_label": "Read article",
+        "color_scheme_light": "scheme-1",
+        "color_scheme_dark": "scheme-2",
+        "card_scheme_light": "scheme-1",
+        "card_scheme_dark": "scheme-2",
+        "section_width": "page-width",
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "show_section_divider": false
+      }
+    },
+    "moobi_related_collections": {
+      "type": "moobi-related-collections",
+      "settings": {
+        "section_width": "full-width-padded"
+      }
+    },
+    "product_details_Hp67jL": {
+      "type": "product-details",
+      "blocks": {
+        "wiper_search_mbWipr": {
+          "type": "wiper_search",
+          "settings": {
+            "heading": "尋找你的水撥",
+            "products_3m": [
+              "3m-hk-ultimate-coating-wiper-blades",
+              "3m-hk-extreme-coating-wiper-blades-for-european-cars"
+            ],
+            "products_gzox": [
+              "soft99-gzox-rain-repellent-coating-wiper-blades"
+            ],
+            "products_hepa": [
+              "hepa-king-silicone-coating-wiper-blades"
+            ]
+          }
+        },
+        "bundle_contents_mbBndl": {
+          "type": "bundle_contents",
+          "settings": {}
+        },
+        "specifications_WqUq9M": {
+          "type": "specifications",
+          "settings": {
+            "heading": "Key Features",
+            "heading_size": "large",
+            "text": "<p>{{ product.metafields.custom.genai_product_description | metafield_tag }}</p>",
+            "text_alignment": "left",
+            "table_detail": "<p>{{ product.metafields.custom.genai_product_specification | metafield_tag }}</p>",
+            "text_empty_fields": "-",
+            "row_shown_by_default": 4,
+            "view_more_button": "Read more",
+            "view_less_button": "See less"
+          }
+        },
+        "video_gYaKm4": {
+          "type": "video",
+          "settings": {
+            "heading": "Video",
+            "heading_size": "medium",
+            "heading_alignment": "left",
+            "number_of_lines_shown": "large",
+            "read_more_label": "Read more",
+            "see_less_label": "See less"
+          }
+        },
+        "faq_UjUi9m": {
+          "type": "faq",
+          "settings": {
+            "heading": "通見問題",
+            "heading_size": "medium",
+            "text": "",
+            "text_alignment": "left",
+            "faq_metafield": "{{ product.metafields.custom.genai_product_qna | metafield_text }}",
+            "text_empty_fields": "-"
+          }
+        },
+        "instruction_mbInst": {
+          "type": "instruction",
+          "settings": {
+            "heading": "使用方法",
+            "heading_size": "medium",
+            "text_alignment": "left"
+          }
+        },
+        "rich_text_aRHDWE": {
+          "type": "rich_text",
+          "settings": {
+            "icon": "trust",
+            "another_icon": "",
+            "heading": "Authencity Guaranteed",
+            "heading_size": "medium",
+            "text": "<p>We only sell authentic products from verified brand partners and retail partners globally.</p>",
+            "text_alignment": "left",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "select_page": "",
+            "number_of_lines_shown": "none",
+            "read_more_label": "Read more",
+            "see_less_label": "See less",
+            "show_payment_icons": true,
+            "payment_icon": "visa , master , diners_club , paypal , american_express",
+            "show_border": true,
+            "color_scheme_light": "scheme-5",
+            "color_scheme_dark": "scheme-2"
+          }
+        },
+        "info_tabs_colour": {
+          "type": "info_tabs",
+          "settings": {
+            "heading": "詳盡資料",
+            "heading_size": "medium",
+            "guides_label": "1. 找出你的色號",
+            "brands_label": "2. 選擇汽車品牌",
+            "panel_suffix": "色號",
+            "count_label": "個顏色"
+          }
+        },
+        "info_tab_mine": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "我的色號是?",
+            "show_as": "guide",
+            "image_1": "shopify://shop_images/i_02_p02.png",
+            "open_by_default": true
+          }
+        },
+        "info_tab_jp": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "日系車色號位置",
+            "show_as": "guide_section",
+            "content": "<p><span style=\"text-decoration: underline;\">日系私家車</span></p>\n<p>➀ TOYOTA, MAZDA</p>\n<p>➁ HONDA</p>\n<p>➂ TOYOTA, NISSAN, MITSUBISHI, MAZDA, HONDA, SUZUKI, 大發, ISUZU, SUBARU</p>",
+            "image_1": "shopify://shop_images/number_03_p01.png",
+            "content_2": "<p><span style=\"text-decoration: underline;\">日系輕型客貨車</span></p>\n<p>➀ TOYOTA, HONDA</p>\n<p>➁ MAZDA</p>\n<p>➂ SUZUKI, 大發, NISSAN</p>\n<p>➃ TOYOTA, <span>MITSUBISHI</span></p>",
+            "image_2": "shopify://shop_images/number_03_p02.png",
+            "open_by_default": true
+          }
+        },
+        "info_tab_eu": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "歐洲車色號位置",
+            "show_as": "guide_section",
+            "content": "<p>黃色部分為各可能位置 </p>",
+            "image_1": "shopify://shop_images/Untitled-2.png",
+            "image_2": "shopify://shop_images/Untitled-1_bd6f81ef-ca74-4fc6-840c-18324fd3f1ca.png"
+          }
+        },
+        "info_tab_audi": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "AUDI",
+            "show_as": "brand",
+            "content": "<table class=\"tftable\">\n<tbody>\n<tr>\n<th>色號</th>\n<th>顏色</th>\n<th>購買連結</th>\n</tr>\n<tr>\n<td>LY7W(5B)</td>\n<td>Silver Lake M</td>\n<td><a href=\"/cart/add?id=37672994668727\">加入購物車</a></td>\n</tr>\n<tr>\n<td>LZ9Y(L8)</td>\n<td>Phantom Black P</td>\n<td><a href=\"/cart/add?id=37672994701495\">加入購物車</a></td>\n</tr>\n</tbody>\n</table>"
+          }
+        },
+        "info_tab_benz": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "BENZ",
+            "show_as": "brand",
+            "content": "<table class=\"tftable\">\n<tbody>\n<tr>\n<th>色號</th>\n<th>顏色</th>\n<th>購買連結</th>\n</tr>\n<tr>\n<td>189</td>\n<td>Emerald black M</td>\n<td><a href=\"/cart/add?id=37672994111671\">加入購物車</a></td>\n</tr>\n<tr>\n<td>197</td>\n<td>Obsidian Black P</td>\n<td><a href=\"/cart/add?id=37672994144439\">加入購物車</a></td>\n</tr>\n<tr>\n<td>650</td>\n<td>Calcite White</td>\n<td><a href=\"/cart/add?id=37672994341047\">加入購物車</a></td>\n</tr>\n<tr>\n<td>744</td>\n<td>Brilliant silver M</td>\n<td><a href=\"/cart/add?id=37672994373815\">加入購物車</a></td>\n</tr>\n<tr>\n<td>775</td>\n<td>Iridium Silver M</td>\n<td><a href=\"/cart/add?id=37672994439351\">加入購物車</a></td>\n</tr>\n<tr>\n<td>960</td>\n<td>Alabaster white</td>\n<td><a href=\"/cart/add?id=37672994472119\">加入購物車</a></td>\n</tr>\n</tbody>\n</table>"
+          }
+        },
+        "info_tab_bmw": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "BMW",
+            "show_as": "brand",
+            "content": "<table class=\"tftable\">\n<tbody>\n<tr>\n<th>色號</th>\n<th>顏色</th>\n<th>購買連結</th>\n</tr>\n<tr>\n<td>300</td>\n<td>Alpin White</td>\n<td><a href=\"/cart/add?id=37672994177207\">加入購物車</a></td>\n</tr>\n<tr>\n<td>354</td>\n<td>Titanium silver M</td>\n<td><a href=\"/cart/add?id=37672994242743\">加入購物車</a></td>\n</tr>\n<tr>\n<td>475</td>\n<td>Black Sapphire P</td>\n<td><a href=\"/cart/add?id=37672994275511\">加入購物車</a></td>\n</tr>\n</tbody>\n</table>"
+          }
+        },
+        "info_tab_daihatsu": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "DAIHATSU",
+            "show_as": "brand",
+            "content": "<table class=\"tftable\">\n<tbody>\n<tr>\n<th>色號</th>\n<th>顏色</th>\n<th>購買連結</th>\n</tr>\n<tr>\n<td>B69</td>\n<td>Mist blue mica M</td>\n<td><a href=\"/cart/add?id=42436534206714\">加入購物車</a></td>\n</tr>\n<tr>\n<td>T22</td>\n<td>Light Rose Mica Metallic</td>\n<td><a href=\"/cart/add?id=42436534239482\">加入購物車</a></td>\n</tr>\n<tr>\n<td>W09</td>\n<td>White</td>\n<td><a href=\"/cart/add?id=42436534042874\">加入購物車</a></td>\n</tr>\n<tr>\n<td>X07</td>\n<td>Black mica M</td>\n<td><a href=\"/cart/add?id=37673606774967\">加入購物車</a></td>\n</tr>\n</tbody>\n</table>"
+          }
+        },
+        "info_tab_honda": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "HONDA",
+            "show_as": "link",
+            "link": "shopify://products/touch-up-paint-pen-honda"
+          }
+        },
+        "info_tab_mazda": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "MAZDA",
+            "show_as": "link",
+            "content": "<table class=\"tftable\">\n<tbody>\n<tr>\n<th>色號</th>\n<th>顏色</th>\n<th>購買連結</th>\n</tr>\n<tr>\n<td>16W</td>\n<td>Black MC</td>\n<td><a href=\"/cart/add?id=37673410068663\">加入購物車</a></td>\n</tr>\n<tr>\n<td>18J</td>\n<td>Grace green MC</td>\n<td><a href=\"/cart/add?id=42436514644218\">加入購物車</a></td>\n</tr>\n<tr>\n<td>22R</td>\n<td>Platinum silver M</td>\n<td><a href=\"/cart/add?id=37673410101431\">加入購物車</a></td>\n</tr>\n<tr>\n<td>22V</td>\n<td>Sunlight silver M</td>\n<td><a href=\"/cart/add?id=42436514578682\">加入購物車</a></td>\n</tr>\n<tr>\n<td>25C</td>\n<td>Canary yellow mica</td>\n<td><a href=\"/cart/add?id=37673410134199\">加入購物車</a></td>\n</tr>\n<tr>\n<td>25D</td>\n<td>Snowflake white pearl mica</td>\n<td><a href=\"/cart/add?id=37673410166967\">加入購物車</a></td>\n</tr>\n<tr>\n<td>27A</td>\n<td>Velocity red mica</td>\n<td><a href=\"/cart/add?id=37673410199735\">加入購物車</a></td>\n</tr>\n<tr>\n<td>27B</td>\n<td>Winning blue M</td>\n<td><a href=\"/cart/add?id=37673410232503\">加入購物車</a></td>\n</tr>\n<tr>\n<td>28W</td>\n<td>Radiant Ebony MC</td>\n<td><a href=\"/cart/add?id=37673410265271\">加入購物車</a></td>\n</tr>\n<tr>\n<td>29Y</td>\n<td>Carbon gray mica</td>\n<td><a href=\"/cart/add?id=37673410298039\">加入購物車</a></td>\n</tr>\n<tr>\n<td>34J</td>\n<td>Aurora blue mica</td>\n<td><a href=\"/cart/add?id=37673410330807\">加入購物車</a></td>\n</tr>\n<tr>\n<td>34K</td>\n<td>Crystal white pearl mica</td>\n<td><a href=\"/cart/add?id=37673410363575\">加入購物車</a></td>\n</tr>\n<tr>\n<td>35N</td>\n<td>Sparkling black mica</td>\n<td><a href=\"/cart/add?id=37673410396343\">加入購物車</a></td>\n</tr>\n<tr>\n<td>36C</td>\n<td>Metropolitan gray mica</td>\n<td><a href=\"/cart/add?id=42436514709754\">加入購物車</a></td>\n</tr>\n<tr>\n<td>38P</td>\n<td>Aluminum M</td>\n<td><a href=\"/cart/add?id=37673410429111\">加入購物車</a></td>\n</tr>\n<tr>\n<td>41V</td>\n<td>Soul red premium M</td>\n<td><a href=\"/cart/add?id=37673410461879\">加入購物車</a></td>\n</tr>\n<tr>\n<td>41W</td>\n<td>Jet black mica</td>\n<td><a href=\"/cart/add?id=37673410494647\">加入購物車</a></td>\n</tr>\n<tr>\n<td>42A</td>\n<td>Meteor Gray Mica</td>\n<td><a href=\"/cart/add?id=37673410527415\">加入購物車</a></td>\n</tr>\n<tr>\n<td>42M</td>\n<td>Deep Crystal Blue Mica</td>\n<td><a href=\"/cart/add?id=37673410560183\">加入購物車</a></td>\n</tr>\n<tr>\n<td>42S</td>\n<td>Titanium Flash Mica</td>\n<td><a href=\"/cart/add?id=44258581741818\">加入購物車</a></td>\n</tr>\n<tr>\n<td>45P</td>\n<td>Sonic Silver M</td>\n<td><a href=\"/cart/add?id=47342341587194\">加入購物車</a></td>\n</tr>\n<tr>\n<td>46G</td>\n<td>Machine Gray Premium M</td>\n<td><a href=\"/cart/add?id=44258582298874\">加入購物車</a></td>\n</tr>\n<tr>\n<td>A3D</td>\n<td>Pure white</td>\n<td><a href=\"/cart/add?id=37673410592951\">加入購物車</a></td>\n</tr>\n<tr>\n<td>A3E</td>\n<td>Classic red</td>\n<td><a href=\"/cart/add?id=42436514611450\">加入購物車</a></td>\n</tr>\n<tr>\n<td>A3F</td>\n<td>Brilliant black M</td>\n<td><a href=\"/cart/add?id=37673410625719\">加入購物車</a></td>\n</tr>\n<tr>\n<td>A4A</td>\n<td>True Red</td>\n<td><a href=\"/cart/add?id=42436514676986\">加入購物車</a></td>\n</tr>\n<tr>\n<td>PT</td>\n<td>Chaste white</td>\n<td><a href=\"/cart/add?id=37673410658487\">加入購物車</a></td>\n</tr>\n<tr>\n<td>SQ</td>\n<td>Blaze red</td>\n<td><a href=\"/cart/add?id=37673410691255\">加入購物車</a></td>\n</tr>\n</tbody>\n</table>",
+            "link": "shopify://products/touch-up-paint-pen-mazda"
+          }
+        },
+        "info_tab_mitsubishi": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "MITSUBISHI",
+            "show_as": "brand",
+            "content": "<table class=\"tftable\">\n<tbody>\n<tr>\n<th>色號</th>\n<th>顏色</th>\n<th>購買連結</th>\n</tr>\n<tr>\n<td>A19</td>\n<td>Cool silver M</td>\n<td><a href=\"/cart/add?id=37673606480055\">加入購物車</a></td>\n</tr>\n<tr>\n<td>A71</td>\n<td>Hamilton silver M</td>\n<td><a href=\"/cart/add?id=42436534010106\">加入購物車</a></td>\n</tr>\n<tr>\n<td>H81</td>\n<td>LaGuardia silver M</td>\n<td><a href=\"/cart/add?id=42436533977338\">加入購物車</a></td>\n</tr>\n<tr>\n<td>P26</td>\n<td>Red M</td>\n<td><a href=\"/cart/add?id=37673606578359\">加入購物車</a></td>\n</tr>\n<tr>\n<td>P78</td>\n<td>Roanne Red</td>\n<td><a href=\"/cart/add?id=37673606611127\">加入購物車</a></td>\n</tr>\n<tr>\n<td>T38</td>\n<td>Nares blue P</td>\n<td><a href=\"/cart/add?id=37673606643895\">加入購物車</a></td>\n</tr>\n<tr>\n<td>U17</td>\n<td>Titanium Grey M</td>\n<td><a href=\"/cart/add?id=47342342799610\">加入購物車</a></td>\n</tr>\n<tr>\n<td>W09</td>\n<td>Sophia white</td>\n<td><a href=\"/cart/add?id=42436533911802\">加入購物車</a></td>\n</tr>\n<tr>\n<td>W13</td>\n<td>Silky white P</td>\n<td><a href=\"/cart/add?id=37673606676663\">加入購物車</a></td>\n</tr>\n<tr>\n<td>W32</td>\n<td>Fairy white</td>\n<td><a href=\"/cart/add?id=37673606709431\">加入購物車</a></td>\n</tr>\n<tr>\n<td>W37</td>\n<td>White solid</td>\n<td><a href=\"/cart/add?id=37673606742199\">加入購物車</a></td>\n</tr>\n<tr>\n<td>X08</td>\n<td>Pyrenees black P</td>\n<td><a href=\"/cart/add?id=37673606807735\">加入購物車</a></td>\n</tr>\n<tr>\n<td>X24</td>\n<td>Black mica</td>\n<td><a href=\"/cart/add?id=42436534173946\">加入購物車</a></td>\n</tr>\n<tr>\n<td>X42</td>\n<td>Amethyst black P</td>\n<td><a href=\"/cart/add?id=37673606840503\">加入購物車</a></td>\n</tr>\n</tbody>\n</table>"
+          }
+        },
+        "info_tab_nissan": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "NISSAN",
+            "show_as": "link",
+            "content": "<table class=\"tftable\">\n<tbody>\n<tr>\n<th>色號</th>\n<th>顏色</th>\n<th>購買連結</th>\n</tr>\n<tr>\n<td>002</td>\n<td>White</td>\n<td><a href=\"/cart/add?id=37673481076919\">加入購物車</a></td>\n</tr>\n<tr>\n<td>326</td>\n<td>Crystal White</td>\n<td><a href=\"/cart/add?id=37673481109687\">加入購物車</a></td>\n</tr>\n<tr>\n<td>531</td>\n<td>Crystal White</td>\n<td><a href=\"/cart/add?id=37673481142455\">加入購物車</a></td>\n</tr>\n<tr>\n<td>621</td>\n<td>Pure white</td>\n<td><a href=\"/cart/add?id=37673481175223\">加入購物車</a></td>\n</tr>\n<tr>\n<td>638</td>\n<td>Black M</td>\n<td><a href=\"/cart/add?id=37673481207991\">加入購物車</a></td>\n</tr>\n<tr>\n<td>656</td>\n<td>Light gold pearl M</td>\n<td><a href=\"/cart/add?id=37673481240759\">加入購物車</a></td>\n</tr>\n<tr>\n<td>732</td>\n<td>Black pearl M</td>\n<td><a href=\"/cart/add?id=37673481273527\">加入購物車</a></td>\n</tr>\n<tr>\n<td>A30</td>\n<td>Mango orange P</td>\n<td><a href=\"/cart/add?id=42436558815482\">加入購物車</a></td>\n</tr>\n<tr>\n<td>AJ4</td>\n<td>Active red 2S</td>\n<td><a href=\"/cart/add?id=37673481306295\">加入購物車</a></td>\n</tr>\n<tr>\n<td>AR2</td>\n<td>Active Red 2S</td>\n<td><a href=\"/cart/add?id=37673481339063\">加入購物車</a></td>\n</tr>\n<tr>\n<td>AX6</td>\n<td>Burning Red</td>\n<td><a href=\"/cart/add?id=42436558618874\">加入購物車</a></td>\n</tr>\n<tr>\n<td>B16</td>\n<td>Crystal blue</td>\n<td><a href=\"/cart/add?id=37673481371831\">加入購物車</a></td>\n</tr>\n<tr>\n<td>B20</td>\n<td>Sapphire black</td>\n<td><a href=\"/cart/add?id=42436558848250\">加入購物車</a></td>\n</tr>\n<tr>\n<td>B44</td>\n<td>Kingfisher blue</td>\n<td><a href=\"/cart/add?id=37673481404599\">加入購物車</a></td>\n</tr>\n<tr>\n<td>BW6</td>\n<td>Dark blue P</td>\n<td><a href=\"/cart/add?id=37673481437367\">加入購物車</a></td>\n</tr>\n<tr>\n<td>CAN</td>\n<td>Amethyst black P</td>\n<td><a href=\"/cart/add?id=39891728466103\">加入購物車</a></td>\n</tr>\n<tr>\n<td>EV0</td>\n<td>Beige M</td>\n<td><a href=\"/cart/add?id=42436558782714\">加入購物車</a></td>\n</tr>\n<tr>\n<td>EY0</td>\n<td>Light gold 2RPM</td>\n<td><a href=\"/cart/add?id=37673481470135\">加入購物車</a></td>\n</tr>\n<tr>\n<td>G41</td>\n<td>Diamond Black P</td>\n<td><a href=\"/cart/add?id=37673481502903\">加入購物車</a></td>\n</tr>\n<tr>\n<td>J11</td>\n<td>Beans</td>\n<td><a href=\"/cart/add?id=37673481535671\">加入購物車</a></td>\n</tr>\n<tr>\n<td>J31</td>\n<td>Kiwi green M</td>\n<td><a href=\"/cart/add?id=37673481568439\">加入購物車</a></td>\n</tr>\n<tr>\n<td>K21</td>\n<td>Twilight gray</td>\n<td><a href=\"/cart/add?id=37673481601207\">加入購物車</a></td>\n</tr>\n<tr>\n<td>K23</td>\n<td>Brilliant silver M</td>\n<td><a href=\"/cart/add?id=42436558881018\">加入購物車</a></td>\n</tr>\n<tr>\n<td>K32</td>\n<td>Warm silver</td>\n<td><a href=\"/cart/add?id=37673481633975\">加入購物車</a></td>\n</tr>\n<tr>\n<td>K51</td>\n<td>Blade silver</td>\n<td><a href=\"/cart/add?id=37673481666743\">加入購物車</a></td>\n</tr>\n<tr>\n<td>KAD</td>\n<td>Dark Metal Gray M</td>\n<td><a href=\"/cart/add?id=42436558946554\">加入購物車</a></td>\n</tr>\n<tr>\n<td>KG1</td>\n<td>Bluish silver M</td>\n<td><a href=\"/cart/add?id=42436558586106\">加入購物車</a></td>\n</tr>\n<tr>\n<td>KH2</td>\n<td>Dark gray M</td>\n<td><a href=\"/cart/add?id=37673481699511\">加入購物車</a></td>\n</tr>\n<tr>\n<td>KH3</td>\n<td>Super black</td>\n<td><a href=\"/cart/add?id=37673481732279\">加入購物車</a></td>\n</tr>\n<tr>\n<td>KK0</td>\n<td>Dark Gray M</td>\n<td><a href=\"/cart/add?id=37673481765047\">加入購物車</a></td>\n</tr>\n<tr>\n<td>KR4</td>\n<td>Sonic silver M</td>\n<td><a href=\"/cart/add?id=37673481797815\">加入購物車</a></td>\n</tr>\n<tr>\n<td>KV4</td>\n<td>Purplish silver M</td>\n<td><a href=\"/cart/add?id=37673481830583\">加入購物車</a></td>\n</tr>\n<tr>\n<td>KX4</td>\n<td>Titanium silver M</td>\n<td><a href=\"/cart/add?id=42436558749946\">加入購物車</a></td>\n</tr>\n<tr>\n<td>KX6</td>\n<td>Champagne silver 2TM</td>\n<td><a href=\"/cart/add?id=37673481863351\">加入購物車</a></td>\n</tr>\n<tr>\n<td>KY0</td>\n<td>Diamond silver M</td>\n<td><a href=\"/cart/add?id=37673481896119\">加入購物車</a></td>\n</tr>\n<tr>\n<td>L50</td>\n<td>Bitter chocolat</td>\n<td><a href=\"/cart/add?id=37673481928887\">加入購物車</a></td>\n</tr>\n<tr>\n<td>NAH</td>\n<td>Radiant Red PM</td>\n<td><a href=\"/cart/add?id=37673481961655\">加入購物車</a></td>\n</tr>\n<tr>\n<td>NAR</td>\n<td>Nadeshiko pink pearl M</td>\n<td><a href=\"/cart/add?id=37673481994423\">加入購物車</a></td>\n</tr>\n<tr>\n<td>QAB</td>\n<td>Brilliant White P</td>\n<td><a href=\"/cart/add?id=37673482027191\">加入購物車</a></td>\n</tr>\n<tr>\n<td>QBB</td>\n<td>White P</td>\n<td><a href=\"/cart/add?id=44258583707898\">加入購物車</a></td>\n</tr>\n<tr>\n<td>QM1</td>\n<td>White</td>\n<td><a href=\"/cart/add?id=37673482059959\">加入購物車</a></td>\n</tr>\n<tr>\n<td>QN0</td>\n<td>White pearl 3P</td>\n<td><a href=\"/cart/add?id=37673482092727\">加入購物車</a></td>\n</tr>\n<tr>\n<td>QT1</td>\n<td>White 3P</td>\n<td><a href=\"/cart/add?id=42436558684410\">加入購物車</a></td>\n</tr>\n<tr>\n<td>QX1</td>\n<td>White 3P</td>\n<td><a href=\"/cart/add?id=42436558717178\">加入購物車</a></td>\n</tr>\n<tr>\n<td>RAW</td>\n<td>Shining Blue PM</td>\n<td><a href=\"/cart/add?id=37673482125495\">加入購物車</a></td>\n</tr>\n<tr>\n<td>T11</td>\n<td>Air blue</td>\n<td><a href=\"/cart/add?id=37673482158263\">加入購物車</a></td>\n</tr>\n<tr>\n<td>WK0</td>\n<td>White pearl 3P</td>\n<td><a href=\"/cart/add?id=42436558651642\">加入購物車</a></td>\n</tr>\n<tr>\n<td>WV2</td>\n<td>Sparkling silver</td>\n<td><a href=\"/cart/add?id=37673482191031\">加入購物車</a></td>\n</tr>\n<tr>\n<td>Z11</td>\n<td>Met black</td>\n<td><a href=\"/cart/add?id=42436558913786\">加入購物車</a></td>\n</tr>\n</tbody>\n</table>",
+            "link": "shopify://products/touch-up-paint-pen-nissan"
+          }
+        },
+        "info_tab_subaru": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "SUBARU",
+            "show_as": "brand",
+            "content": "<table class=\"tftable\">\n<tbody>\n<tr>\n<th>色號</th>\n<th>顏色</th>\n<th>購買連結</th>\n</tr>\n<tr>\n<td>02C</td>\n<td>WR blue mica</td>\n<td><a href=\"/cart/add?id=37673606447287\">加入購物車</a></td>\n</tr>\n<tr>\n<td>37J</td>\n<td>Satin white P</td>\n<td><a href=\"/cart/add?id=42436534108410\">加入購物車</a></td>\n</tr>\n<tr>\n<td>D4S</td>\n<td>Crystal Black Silica</td>\n<td><a href=\"/cart/add?id=37673606512823\">加入購物車</a></td>\n</tr>\n<tr>\n<td>G1U</td>\n<td>Ice Silver Metallic</td>\n<td><a href=\"/cart/add?id=37673606545591\">加入購物車</a></td>\n</tr>\n<tr>\n<td>PAF</td>\n<td>Cool Gray Khaki</td>\n<td><a href=\"/cart/add?id=47342343815418\">加入購物車</a></td>\n</tr>\n</tbody>\n</table>"
+          }
+        },
+        "info_tab_suzuki": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "SUZUKI",
+            "show_as": "brand",
+            "content": "<table class=\"tftable\">\n<tbody>\n<tr>\n<th>色號</th>\n<th>顏色</th>\n<th>購買連結</th>\n</tr>\n<tr>\n<td>ZED</td>\n<td>Mysterious violet M</td>\n<td><a href=\"/cart/add?id=42436534141178\">加入購物車</a></td>\n</tr>\n<tr>\n<td>ZEL</td>\n<td>Maroon brown P</td>\n<td><a href=\"/cart/add?id=37673606873271\">加入購物車</a></td>\n</tr>\n<tr>\n<td>ZK1</td>\n<td>Lavender M</td>\n<td><a href=\"/cart/add?id=42436534075642\">加入購物車</a></td>\n</tr>\n<tr>\n<td>ZSE</td>\n<td>Cassis pink pearl M</td>\n<td><a href=\"/cart/add?id=42436534272250\">加入購物車</a></td>\n</tr>\n<tr>\n<td>ZVG</td>\n<td>Chiffon Ivory M</td>\n<td><a href=\"/cart/add?id=43186432180474\">加入購物車</a></td>\n</tr>\n<tr>\n<td>ZWY</td>\n<td>Blisk Blue M</td>\n<td><a href=\"/cart/add?id=43186492997882\">加入購物車</a></td>\n</tr>\n</tbody>\n</table>"
+          }
+        },
+        "info_tab_toyota_lexus": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "TOYOTA/LEXUS",
+            "show_as": "link",
+            "link": "shopify://products/touch-up-paint-pen-toyota-lexus"
+          }
+        },
+        "info_tab_volkswagen": {
+          "type": "info_tab",
+          "settings": {
+            "heading": "VOLKSWAGEN",
+            "show_as": "brand",
+            "content": "<table class=\"tftable\">\n<tbody>\n<tr>\n<th>色號</th>\n<th>顏色</th>\n<th>購買連結</th>\n</tr>\n<tr>\n<td>LA7W</td>\n<td>Reflex Silver M</td>\n<td><a href=\"/cart/add?id=37672994537655\">加入購物車</a></td>\n</tr>\n<tr>\n<td>LB9A(B4)</td>\n<td>Candy White</td>\n<td><a href=\"/cart/add?id=37672994570423\">加入購物車</a></td>\n</tr>\n<tr>\n<td>LC9Z</td>\n<td>Black Magic M</td>\n<td><a href=\"/cart/add?id=37672994635959\">加入購物車</a></td>\n</tr>\n</tbody>\n</table>"
+          }
+        }
+      },
+      "block_order": [
+        "specifications_WqUq9M",
+        "info_tabs_colour",
+        "info_tab_mine",
+        "info_tab_jp",
+        "info_tab_eu",
+        "info_tab_audi",
+        "info_tab_benz",
+        "info_tab_bmw",
+        "info_tab_daihatsu",
+        "info_tab_honda",
+        "info_tab_mazda",
+        "info_tab_mitsubishi",
+        "info_tab_nissan",
+        "info_tab_subaru",
+        "info_tab_suzuki",
+        "info_tab_toyota_lexus",
+        "info_tab_volkswagen",
+        "video_gYaKm4",
+        "wiper_search_mbWipr",
+        "bundle_contents_mbBndl",
+        "faq_UjUi9m",
+        "instruction_mbInst",
+        "rich_text_aRHDWE"
+      ],
+      "settings": {
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "promotion_grid_cyqx44": {
+      "type": "promotion-grid",
+      "blocks": {
+        "promotion_8zEiQH": {
+          "type": "promotion",
+          "settings": {
+            "high_priority_image": false,
+            "image_link": "",
+            "open_new_window": false,
+            "video_url": "",
+            "video_alt_text": "",
+            "show_sound_control": false,
+            "enable_video_autoplay": true,
+            "enable_content_overlay": true,
+            "content_position": "center",
+            "overlay_opacity": 20,
+            "number_of_columns": 1,
+            "number_of_row": 1,
+            "icon": "none",
+            "another_icon": "",
+            "icon_size": 45,
+            "sub_title": "",
+            "title": "",
+            "title_size": "medium",
+            "text": "",
+            "text_size": "medium",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "button_label": "",
+            "button_link": "",
+            "open_new_window_button": false,
+            "show_button_style": "primary",
+            "text_align": "center",
+            "media_position": "top",
+            "line_1": "",
+            "line_1_size": "medium",
+            "line_2": "",
+            "line_2_size": "medium",
+            "line_3": "",
+            "line_3_size": "medium",
+            "sale_label_position": "top-left",
+            "sale_label_style": "circle",
+            "color_scheme_light": "",
+            "color_scheme_dark": "",
+            "sale_label_background_color": "#ce021e",
+            "sale_label_color": "#ffffff"
+          }
+        },
+        "promotion_9DV89T": {
+          "type": "promotion",
+          "disabled": true,
+          "settings": {
+            "high_priority_image": false,
+            "image_link": "",
+            "open_new_window": false,
+            "video_url": "",
+            "video_alt_text": "",
+            "show_sound_control": false,
+            "enable_video_autoplay": true,
+            "enable_content_overlay": true,
+            "content_position": "center",
+            "overlay_opacity": 20,
+            "number_of_columns": 1,
+            "number_of_row": 1,
+            "icon": "none",
+            "another_icon": "",
+            "icon_size": 45,
+            "sub_title": "",
+            "title": "",
+            "title_size": "medium",
+            "text": "",
+            "text_size": "medium",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "button_label": "",
+            "button_link": "",
+            "open_new_window_button": false,
+            "show_button_style": "primary",
+            "text_align": "center",
+            "media_position": "top",
+            "line_1": "",
+            "line_1_size": "medium",
+            "line_2": "",
+            "line_2_size": "medium",
+            "line_3": "",
+            "line_3_size": "medium",
+            "sale_label_position": "top-left",
+            "sale_label_style": "circle",
+            "color_scheme_light": "",
+            "color_scheme_dark": "",
+            "sale_label_background_color": "#ce021e",
+            "sale_label_color": "#ffffff"
+          }
+        },
+        "promotion_CVhUJa": {
+          "type": "promotion",
+          "settings": {
+            "high_priority_image": false,
+            "image_link": "",
+            "open_new_window": false,
+            "video_url": "",
+            "video_alt_text": "",
+            "show_sound_control": false,
+            "enable_video_autoplay": true,
+            "enable_content_overlay": true,
+            "content_position": "center",
+            "overlay_opacity": 20,
+            "number_of_columns": 1,
+            "number_of_row": 1,
+            "icon": "none",
+            "another_icon": "",
+            "icon_size": 45,
+            "sub_title": "",
+            "title": "",
+            "title_size": "medium",
+            "text": "",
+            "text_size": "medium",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "button_label": "",
+            "button_link": "",
+            "open_new_window_button": false,
+            "show_button_style": "primary",
+            "text_align": "center",
+            "media_position": "top",
+            "line_1": "",
+            "line_1_size": "medium",
+            "line_2": "",
+            "line_2_size": "medium",
+            "line_3": "",
+            "line_3_size": "medium",
+            "sale_label_position": "top-left",
+            "sale_label_style": "circle",
+            "color_scheme_light": "",
+            "color_scheme_dark": "",
+            "sale_label_background_color": "#ce021e",
+            "sale_label_color": "#ffffff"
+          }
+        },
+        "promotion_49XbgP": {
+          "type": "promotion",
+          "settings": {
+            "high_priority_image": false,
+            "image_link": "",
+            "open_new_window": false,
+            "video_url": "",
+            "video_alt_text": "",
+            "show_sound_control": false,
+            "enable_video_autoplay": true,
+            "enable_content_overlay": true,
+            "content_position": "center",
+            "overlay_opacity": 20,
+            "number_of_columns": 1,
+            "number_of_row": 1,
+            "icon": "none",
+            "another_icon": "",
+            "icon_size": 45,
+            "sub_title": "",
+            "title": "",
+            "title_size": "medium",
+            "text": "",
+            "text_size": "medium",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "button_label": "",
+            "button_link": "",
+            "open_new_window_button": false,
+            "show_button_style": "primary",
+            "text_align": "center",
+            "media_position": "top",
+            "line_1": "",
+            "line_1_size": "medium",
+            "line_2": "",
+            "line_2_size": "medium",
+            "line_3": "",
+            "line_3_size": "medium",
+            "sale_label_position": "top-left",
+            "sale_label_style": "circle",
+            "color_scheme_light": "",
+            "color_scheme_dark": "",
+            "sale_label_background_color": "#ce021e",
+            "sale_label_color": "#ffffff"
+          }
+        },
+        "promotion_yPaKYH": {
+          "type": "promotion",
+          "settings": {
+            "high_priority_image": false,
+            "image_link": "",
+            "open_new_window": false,
+            "video_url": "",
+            "video_alt_text": "",
+            "show_sound_control": false,
+            "enable_video_autoplay": true,
+            "enable_content_overlay": true,
+            "content_position": "center",
+            "overlay_opacity": 20,
+            "number_of_columns": 1,
+            "number_of_row": 1,
+            "icon": "none",
+            "another_icon": "",
+            "icon_size": 45,
+            "sub_title": "",
+            "title": "",
+            "title_size": "medium",
+            "text": "",
+            "text_size": "medium",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "button_label": "",
+            "button_link": "",
+            "open_new_window_button": false,
+            "show_button_style": "primary",
+            "text_align": "center",
+            "media_position": "top",
+            "line_1": "",
+            "line_1_size": "medium",
+            "line_2": "",
+            "line_2_size": "medium",
+            "line_3": "",
+            "line_3_size": "medium",
+            "sale_label_position": "top-left",
+            "sale_label_style": "circle",
+            "color_scheme_light": "",
+            "color_scheme_dark": "",
+            "sale_label_background_color": "#ce021e",
+            "sale_label_color": "#ffffff"
+          }
+        }
+      },
+      "block_order": [
+        "promotion_8zEiQH",
+        "promotion_9DV89T",
+        "promotion_CVhUJa",
+        "promotion_49XbgP",
+        "promotion_yPaKYH"
+      ],
+      "name": "t:promotion_grid.name",
+      "settings": {
+        "heading": "Media & Gallery",
+        "heading_size": "medium",
+        "heading_tag": "h2",
+        "heading_alignment": "left",
+        "highlight_effect": "underline",
+        "text_transform": "none",
+        "max_columns": 4,
+        "spacing": 12,
+        "desktop_aspect_ratio": "none",
+        "desktop_aspect_ratio_custom": "",
+        "height_desktop": 500,
+        "swipe_on_mobile": true,
+        "min_columns_mobile": "1",
+        "spacing_mobile": 10,
+        "mobile_aspect_ratio": "none",
+        "mobile_aspect_ratio_custom": "",
+        "height_mobile": 250,
+        "section_width": "full-width",
+        "padding_top": 48,
+        "padding_bottom": 48,
+        "show_section_divider": false,
+        "color_scheme_light": "",
+        "color_scheme_dark": ""
+      }
+    },
+    "promotional_collections_D3fiJA": {
+      "type": "promotional-collections",
+      "blocks": {
+        "collection_UkhLaN": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "show_vendor": true,
+            "show_product_rating": false,
+            "show_quickview": true,
+            "show_label_badges": true,
+            "enable_card": false,
+            "card_position": "left",
+            "enable_sticky": false,
+            "product": "",
+            "card_link": "",
+            "open_card_link_new_window": false,
+            "video_url": "",
+            "video_alt_text": "",
+            "show_sound_control": false,
+            "enable_video_autoplay": false,
+            "overlay_opacity": 10,
+            "content_alignment": "center",
+            "content_position": "center",
+            "image_ratio": "responsive",
+            "desktop_width": 200,
+            "mobile_height": 200,
+            "heading": "Promotional collection",
+            "heading_size": "medium",
+            "text": "<p>10% OFF</p>",
+            "text_size": "medium",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "button_label": "",
+            "button_link": "",
+            "open_new_window_button": false,
+            "show_button_style": "primary",
+            "enable_countdown": true,
+            "countdown_text": "Hurry up! Get the best deal at best price.",
+            "countdown_text_size": "medium",
+            "timezone": "-4",
+            "end_year": 2025,
+            "end_month": "1",
+            "end_day": "1",
+            "end_hour": "0",
+            "end_minute": "0",
+            "show_border_around_timer": true,
+            "color_scheme_light": "",
+            "color_scheme_dark": ""
+          }
+        },
+        "collection_AqpKfc": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "show_vendor": true,
+            "show_product_rating": false,
+            "show_quickview": true,
+            "show_label_badges": true,
+            "enable_card": false,
+            "card_position": "left",
+            "enable_sticky": false,
+            "product": "",
+            "card_link": "",
+            "open_card_link_new_window": false,
+            "video_url": "",
+            "video_alt_text": "",
+            "show_sound_control": false,
+            "enable_video_autoplay": false,
+            "overlay_opacity": 10,
+            "content_alignment": "center",
+            "content_position": "center",
+            "image_ratio": "responsive",
+            "desktop_width": 200,
+            "mobile_height": 200,
+            "heading": "Promotional collection",
+            "heading_size": "medium",
+            "text": "<p>10% OFF</p>",
+            "text_size": "medium",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "button_label": "",
+            "button_link": "",
+            "open_new_window_button": false,
+            "show_button_style": "primary",
+            "enable_countdown": true,
+            "countdown_text": "Hurry up! Get the best deal at best price.",
+            "countdown_text_size": "medium",
+            "timezone": "-4",
+            "end_year": 2025,
+            "end_month": "1",
+            "end_day": "1",
+            "end_hour": "0",
+            "end_minute": "0",
+            "show_border_around_timer": true,
+            "color_scheme_light": "",
+            "color_scheme_dark": ""
+          }
+        },
+        "collection_LHVARC": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "show_vendor": true,
+            "show_product_rating": false,
+            "show_quickview": true,
+            "show_label_badges": true,
+            "enable_card": false,
+            "card_position": "left",
+            "enable_sticky": false,
+            "product": "",
+            "card_link": "",
+            "open_card_link_new_window": false,
+            "video_url": "",
+            "video_alt_text": "",
+            "show_sound_control": false,
+            "enable_video_autoplay": false,
+            "overlay_opacity": 10,
+            "content_alignment": "center",
+            "content_position": "center",
+            "image_ratio": "responsive",
+            "desktop_width": 200,
+            "mobile_height": 200,
+            "heading": "Promotional collection",
+            "heading_size": "medium",
+            "text": "<p>10% OFF</p>",
+            "text_size": "medium",
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "button_label": "",
+            "button_link": "",
+            "open_new_window_button": false,
+            "show_button_style": "primary",
+            "enable_countdown": true,
+            "countdown_text": "Hurry up! Get the best deal at best price.",
+            "countdown_text_size": "medium",
+            "timezone": "-4",
+            "end_year": 2025,
+            "end_month": "1",
+            "end_day": "1",
+            "end_hour": "0",
+            "end_minute": "0",
+            "show_border_around_timer": true,
+            "color_scheme_light": "",
+            "color_scheme_dark": ""
+          }
+        }
+      },
+      "block_order": [
+        "collection_UkhLaN",
+        "collection_AqpKfc",
+        "collection_LHVARC"
+      ],
+      "name": "t:promotional_collections.name",
+      "settings": {
+        "subheading": "",
+        "heading": "Exclusive Deals & Offers",
+        "heading_size": "medium",
+        "heading_tag": "h2",
+        "highlight_effect": "underline",
+        "text_transform": "none",
+        "heading_alignment": "left",
+        "mobile_heading_alignment": "center",
+        "view_all_button_label": "View All",
+        "view_all_button_position": "above",
+        "view_all_button_style": "button",
+        "title_size": "medium",
+        "title_style": "normal-case",
+        "show_collection_image": true,
+        "enable_desktop_slider": true,
+        "swiper_on_mobile": true,
+        "change_slides_speed": 4,
+        "show_navigation_arrows": false,
+        "show_background_product": false,
+        "desktop_side_padding": 18,
+        "mobile_side_padding": 12,
+        "background_color_product_light": "#ffffff",
+        "background_color_product_dark": "#171a22",
+        "desktop_products_per_row": 6,
+        "desktop_number_of_rows": 4,
+        "spacing": 12,
+        "mobile_products_per_row": "2",
+        "spacing_mobile": 8,
+        "section_width": "full-width",
+        "padding_top": 16,
+        "padding_bottom": 48,
+        "show_section_divider": false,
+        "color_scheme_light": "",
+        "color_scheme_dark": ""
+      }
+    },
+    "product_recommendations_hcJBTH": {
+      "type": "product-recommendations",
+      "settings": {
+        "heading": "You may Also Like",
+        "heading_size": "medium",
+        "heading_tag": "h2",
+        "heading_alignment": "left",
+        "highlight_effect": "underline",
+        "text_transform": "none",
+        "products_to_show": 4,
+        "show_vendor": true,
+        "show_rating": false,
+        "show_quick_view": true,
+        "show_label_badges": true,
+        "enable_carousel_desktop": true,
+        "enable_swiper_mobile": true,
+        "auto_play": 4,
+        "columns_desktop": 6,
+        "spacing": 12,
+        "columns_mobile": "2",
+        "spacing_mobile": 8,
+        "section_width": "full-width",
+        "padding_top": 0,
+        "padding_bottom": 64,
+        "show_section_divider": false,
+        "color_scheme_light": "",
+        "color_scheme_dark": ""
+      }
+    }
+  },
+  "order": [
+    "media_with_text_BQfEPC",
+    "main",
+    "product_details_Hp67jL",
+    "product_articles",
+    "moobi_related_collections",
+    "promotion_grid_cyqx44",
+    "promotional_collections_D3fiJA",
+    "product_recommendations_hcJBTH"
+  ]
+}

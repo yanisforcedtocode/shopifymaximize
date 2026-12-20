@@ -22,6 +22,12 @@
   <div class="product-details section--{{ section.id }} page-width">
     <div class="product-details__section-width flex flex-col gap-6 md:gap-y-10">
       {%- for block in section.blocks -%}
+        {%- comment -%} [CUSTOM] Info tab blocks are rendered by the Info tabs block before them (snippets/moobi-info-tabs.liquid) {%- endcomment -%}
+        {%- if block.type == 'info_tabs' -%}
+          {%- assign moobi_info_group = true -%}
+        {%- elsif block.type != 'info_tab' -%}
+          {%- assign moobi_info_group = false -%}
+        {%- endif -%}
         {%- case block.type -%}
           {%- when '@app' -%}
             {% render block %}
@@ -564,6 +570,15 @@
                 <p>Bundle contents: shown only on products with the custom.product_bundle_global metafield. Preview a bundle product to see it.</p>
               </div>
             {%- endif -%}
+          {%- when 'info_tabs' -%}
+            {%- comment -%} [CUSTOM] Info tabs group + the Info tab blocks after it: snippets/moobi-info-tabs.liquid {%- endcomment -%}
+            {% render 'moobi-info-tabs', block: block, section: section, start: forloop.index %}
+          {%- when 'info_tab' -%}
+            {%- unless moobi_info_group -%}
+              {%- if request.design_mode -%}
+                <p class="moobi-info-tabs__hint" {{ block.shopify_attributes }}>Info tab "{{ block.settings.heading }}" is hidden: add an Info tabs block before it.</p>
+              {%- endif -%}
+            {%- endunless -%}
           {%- when 'wiper_search' -%}
             {%- comment -%} [CUSTOM] Wiper search: snippets/moobi-wiper-search.liquid {%- endcomment -%}
             {% render 'moobi-wiper-search', block: block, product: product, section_id: section.id %}
@@ -1663,6 +1678,81 @@
           "unit": "px",
           "default": 12,
           "label": "Spacing on mobile"
+        }
+      ]
+    },
+    {
+      "type": "info_tabs",
+      "name": "Info tabs (group)",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Shows the Info tab blocks that follow it, up to the next block of another type: guides as collapsible boxes, brands as chips with one colour table at a time. A Guide section is a tab inside the nearest Guide above it."
+        },
+        { "type": "text", "id": "heading", "label": "t:global.text.heading", "default": "詳盡資料" },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "t:global.text.heading_size",
+          "default": "medium",
+          "options": [
+            { "label": "t:global.size.small", "value": "small" },
+            { "label": "t:global.size.medium", "value": "medium" },
+            { "label": "t:global.size.large", "value": "large" }
+          ]
+        },
+        { "type": "text", "id": "guides_label", "label": "Guides label", "default": "1. 找出你的色號" },
+        { "type": "text", "id": "brands_label", "label": "Brands label", "default": "2. 選擇汽車品牌" },
+        {
+          "type": "text",
+          "id": "brands_product_handle",
+          "label": "Show brands only on product",
+          "default": "atelier-99-touch-up-pen",
+          "info": "Product handle. The brand chips and colour tables show only on this product. Empty: every product."
+        },
+        { "type": "text", "id": "panel_suffix", "label": "Colour table title (after the brand)", "default": "色號" },
+        {
+          "type": "text",
+          "id": "count_label",
+          "label": "Colour count label",
+          "default": "個顏色",
+          "info": "Shown after the number of add-to-cart links in the brand's table. Empty: no count."
+        }
+      ]
+    },
+    {
+      "type": "info_tab",
+      "name": "Info tab",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "t:global.text.heading", "default": "Info tab" },
+        {
+          "type": "select",
+          "id": "show_as",
+          "label": "Show as",
+          "default": "brand",
+          "options": [
+            { "value": "guide", "label": "Guide (collapsible box)" },
+            { "value": "guide_section", "label": "Guide section (tab inside the Guide above)" },
+            { "value": "brand", "label": "Brand chip with a colour table" },
+            { "value": "link", "label": "Brand chip linking to a page" }
+          ]
+        },
+        { "type": "url", "id": "link", "label": "Link", "info": "\"Brand chip linking to a page\" only" },
+        {
+          "type": "html",
+          "id": "content",
+          "label": "Content",
+          "info": "Text, or a colour table: <table> rows of 色號 / 顏色 / <a href=\"/cart/add?id=VARIANT_ID\">加入購物車</a>. Those links become add-to-cart buttons."
+        },
+        { "type": "image_picker", "id": "image_1", "label": "Image 1" },
+        { "type": "html", "id": "content_2", "label": "Content after image 1" },
+        { "type": "image_picker", "id": "image_2", "label": "Image 2" },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": false,
+          "info": "Guide: open on page load. Guide section: its tab is selected first (otherwise the first section). Brand chip: selected on page load (otherwise the first brand)."
         }
       ]
     },

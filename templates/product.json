@@ -181,12 +181,6 @@
     "main": {
       "type": "main-product",
       "blocks": {
-        "free_shipping_mbFree": {
-          "type": "free_shipping",
-          "settings": {
-            "show_progress": true
-          }
-        },
         "complementary_G7qPTh": {
           "type": "complementary",
           "settings": {
@@ -385,6 +379,17 @@
             "message_color_light": "rgba(0,0,0,0)",
             "background_color_dark": "rgba(0,0,0,0)",
             "message_color_dark": "rgba(0,0,0,0)"
+          }
+        },
+        "free_shipping_mbFree": {
+          "type": "free_shipping",
+          "settings": {
+            "show_progress": true,
+            "progress_message": "",
+            "success_message": "",
+            "success_background": "#e6f4ea",
+            "success_text": "#137333",
+            "default_message": ""
           }
         },
         "text_with_icon_K46hgt": {
@@ -670,59 +675,9 @@
         "show_section_divider": false
       }
     },
-    "product_articles": {
-      "type": "product-articles",
-      "settings": {
-        "subheading": "From our blog",
-        "heading": "Related articles",
-        "heading_size": "medium",
-        "heading_alignment": "left",
-        "card_style": "compact",
-        "show_image": true,
-        "image_ratio": "16-10",
-        "show_blog": true,
-        "show_date": true,
-        "show_excerpt": true,
-        "link_label": "Read article",
-        "color_scheme_light": "scheme-1",
-        "color_scheme_dark": "scheme-2",
-        "card_scheme_light": "scheme-1",
-        "card_scheme_dark": "scheme-2",
-        "section_width": "page-width",
-        "padding_top": 64,
-        "padding_bottom": 64,
-        "show_section_divider": false
-      }
-    },
-    "moobi_related_collections": {
-      "type": "moobi-related-collections",
-      "settings": {
-        "section_width": "full-width-padded"
-      }
-    },
     "product_details_Hp67jL": {
       "type": "product-details",
       "blocks": {
-        "wiper_search_mbWipr": {
-          "type": "wiper_search",
-          "settings": {
-            "heading": "尋找你的水撥",
-            "products_3m": [
-              "3m-hk-ultimate-coating-wiper-blades",
-              "3m-hk-extreme-coating-wiper-blades-for-european-cars"
-            ],
-            "products_gzox": [
-              "soft99-gzox-rain-repellent-coating-wiper-blades"
-            ],
-            "products_hepa": [
-              "hepa-king-silicone-coating-wiper-blades"
-            ]
-          }
-        },
-        "bundle_contents_mbBndl": {
-          "type": "bundle_contents",
-          "settings": {}
-        },
         "specifications_WqUq9M": {
           "type": "specifications",
           "settings": {
@@ -746,6 +701,42 @@
             "number_of_lines_shown": "large",
             "read_more_label": "Read more",
             "see_less_label": "See less"
+          }
+        },
+        "wiper_search_mbWipr": {
+          "type": "wiper_search",
+          "settings": {
+            "heading": "尋找你的水撥",
+            "products_3m": [
+              "3m-hk-ultimate-coating-wiper-blades",
+              "3m-hk-extreme-coating-wiper-blades-for-european-cars"
+            ],
+            "products_gzox": [
+              "soft99-gzox-rain-repellent-coating-wiper-blades"
+            ],
+            "products_hepa": [
+              "hepa-king-silicone-coating-wiper-blades"
+            ]
+          }
+        },
+        "bundle_contents_mbBndl": {
+          "type": "bundle_contents",
+          "settings": {
+            "heading": "What's in the bundle ({count} items)",
+            "heading_tier": "What's in the bundle ({count}pc box set)",
+            "heading_size": "medium",
+            "text_alignment": "left",
+            "quantity_label": "× {qty}",
+            "image_aspect_ratio": "1/1",
+            "image_aspect_ratio_custom": "",
+            "description_length": 80,
+            "show_specs": true,
+            "specs_label": "Specifications",
+            "text_empty_fields": "-",
+            "columns_desktop": 4,
+            "spacing": 24,
+            "columns_mobile": "2",
+            "spacing_mobile": 12
           }
         },
         "faq_UjUi9m": {
@@ -802,6 +793,45 @@
       "settings": {
         "padding_top": 28,
         "padding_bottom": 28
+      }
+    },
+    "product_articles": {
+      "type": "product-articles",
+      "settings": {
+        "subheading": "From our blog",
+        "heading": "Related articles",
+        "heading_size": "medium",
+        "heading_alignment": "left",
+        "card_style": "compact",
+        "show_image": true,
+        "image_ratio": "16-10",
+        "show_blog": true,
+        "show_date": true,
+        "show_excerpt": true,
+        "link_label": "Read article",
+        "color_scheme_light": "scheme-1",
+        "color_scheme_dark": "scheme-2",
+        "card_scheme_light": "scheme-1",
+        "card_scheme_dark": "scheme-2",
+        "section_width": "page-width",
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "show_section_divider": false
+      }
+    },
+    "moobi_related_collections": {
+      "type": "moobi-related-collections",
+      "settings": {
+        "heading": "相關分類",
+        "heading_size": "medium",
+        "heading_alignment": "left",
+        "limit": 8,
+        "section_width": "full-width-padded",
+        "padding_top": 28,
+        "padding_bottom": 28,
+        "show_section_divider": false,
+        "color_scheme_light": "",
+        "color_scheme_dark": ""
       }
     },
     "promotion_grid_cyqx44": {
@@ -1287,6 +1317,46 @@
         "color_scheme_light": "",
         "color_scheme_dark": ""
       }
+    },
+    "product_discounts_TwTRtd": {
+      "type": "product-discounts",
+      "name": "Product discounts",
+      "settings": {
+        "subheading": "Offers",
+        "heading": "Deals that fit this product",
+        "heading_size": "medium",
+        "text": "<p>Automatic offers apply at checkout. Enter a code in the cart to use it.</p>",
+        "limit": 3,
+        "use_vector": true,
+        "include_expired": false,
+        "label_kind_automatic": "Automatic",
+        "label_kind_code": "Code",
+        "label_kind_bxgy": "Buy X Get Y",
+        "label_kind_shipping": "Shipping",
+        "label_percent_off": "{value}% OFF",
+        "label_amount_off": "{amount} OFF",
+        "label_buy_get": "Buy {buy} Get {get}",
+        "label_free": "FREE",
+        "label_free_shipping": "Free shipping",
+        "label_min_spend": "Min. spend {amount}",
+        "label_min_quantity": "Min. {count} items",
+        "label_whole_order": "Whole order",
+        "label_this_product": "On this product",
+        "label_ends": "Ends {date}",
+        "label_copy": "Copy",
+        "label_copied": "Copied",
+        "label_no_code": "No code needed",
+        "label_shop": "Shop items",
+        "label_use_code": "Use code",
+        "color_scheme_light": "",
+        "color_scheme_dark": "",
+        "card_scheme_light": "",
+        "card_scheme_dark": "",
+        "section_width": "page-width",
+        "padding_top": 56,
+        "padding_bottom": 56,
+        "show_section_divider": false
+      }
     }
   },
   "order": [
@@ -1297,6 +1367,7 @@
     "moobi_related_collections",
     "promotion_grid_cyqx44",
     "promotional_collections_D3fiJA",
-    "product_recommendations_hcJBTH"
+    "product_recommendations_hcJBTH",
+    "product_discounts_TwTRtd"
   ]
 }

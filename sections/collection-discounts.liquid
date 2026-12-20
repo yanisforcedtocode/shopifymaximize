@@ -1,0 +1,325 @@
+{%- comment -%}
+  [CUSTOM] collection-discounts — the best discounts for this collection (design B3: intro column +
+  side-scrolling offer cards). The collection-page twin of sections/product-discounts.liquid: same
+  element, script, styles and card template.
+
+  Rendered in the browser by <moobi-product-discounts data-context="collection">
+  (compilables/ts/script--productDiscounts.ts) from Typesense "shopify_discounts_vec":
+    collection id    → discounts on the collection (+ whole-order discounts) and buy-X-get-Y on it
+    collection title → vector search (needs moobinavi for the embedding; skipped when unavailable)
+  Ranked by estimated saving on a reference price: the average price of the collection's first
+  price_sample products. At most "Maximum offers" cards.
+  Only running discounts (ACTIVE, started, not ended) unless "Show expired discounts" is on.
+  Hidden until results arrive; stays hidden when there are none.
+  Theme editor (request.design_mode): visible with a note until results arrive.
+
+  Styles: compilables/scss/section__product-discounts.scss → assets/section__product-discounts.css
+{%- endcomment -%}
+{%- liquid
+  assign price_sample = 12
+  assign price_total = 0
+  assign price_count = 0
+  for sample_product in collection.products limit: price_sample
+    assign price_total = price_total | plus: sample_product.price
+    assign price_count = price_count | plus: 1
+  endfor
+  assign reference_price = 0
+  if price_count > 0
+    assign reference_price = price_total | divided_by: price_count
+  endif
+-%}
+
+{%- if collection.id -%}
+  {%- style -%}
+    .section--{{ section.id }} moobi-product-discounts {
+      padding-top: calc({{ section.settings.padding_top }}px * var(--mobile-padding-ratio));
+      padding-bottom: calc({{ section.settings.padding_bottom }}px * var(--mobile-padding-ratio));
+    }
+    @media (min-width: 768px) {
+      .section--{{ section.id }} moobi-product-discounts {
+        padding-top: {{ section.settings.padding_top }}px;
+        padding-bottom: {{ section.settings.padding_bottom }}px;
+      }
+    }
+  {%- endstyle -%}
+
+  {{ 'section__product-discounts.css' | asset_url | stylesheet_tag }}
+
+  {% render 'section-divider' %}
+
+  <div class="section--{{ section.id }} moobi-discounts color-{{ section.settings.color_scheme_light }} dark-color-{{ section.settings.color_scheme_dark }}" style="background: rgb(var(--color-background));">
+    <moobi-product-discounts
+      class="{{ section.settings.section_width }}"
+      {% unless request.design_mode %}hidden{% endunless %}
+      data-context="collection"
+      data-collection-id="{{ collection.id }}"
+      data-collection-handle="{{ collection.handle | escape }}"
+      data-collection-title="{{ collection.title | escape }}"
+      data-reference-price="{{ reference_price }}"
+      data-limit="{{ section.settings.limit }}"
+      data-use-vector="{{ section.settings.use_vector }}"
+      data-include-expired="{{ section.settings.include_expired }}"
+      data-tsclient-src="{{ 'script--TSClient_core.js' | asset_url }}"
+    >
+      <script type="application/json" data-discount-labels>
+        {
+          "kindAutomatic": {{ section.settings.label_kind_automatic | json }},
+          "kindCode": {{ section.settings.label_kind_code | json }},
+          "kindBxgy": {{ section.settings.label_kind_bxgy | json }},
+          "kindShipping": {{ section.settings.label_kind_shipping | json }},
+          "percentOff": {{ section.settings.label_percent_off | json }},
+          "amountOff": {{ section.settings.label_amount_off | json }},
+          "buyGet": {{ section.settings.label_buy_get | json }},
+          "free": {{ section.settings.label_free | json }},
+          "freeShipping": {{ section.settings.label_free_shipping | json }},
+          "minSpend": {{ section.settings.label_min_spend | json }},
+          "minQuantity": {{ section.settings.label_min_quantity | json }},
+          "wholeOrder": {{ section.settings.label_whole_order | json }},
+          "thisCollection": {{ section.settings.label_this_collection | json }},
+          "ends": {{ section.settings.label_ends | json }},
+          "copy": {{ section.settings.label_copy | json }},
+          "copied": {{ section.settings.label_copied | json }},
+          "noCode": {{ section.settings.label_no_code | json }},
+          "shop": {{ section.settings.label_shop | json }},
+          "useCode": {{ section.settings.label_use_code | json }}
+        }
+      </script>
+
+      <div class="moobi-discounts__inner">
+        <div class="moobi-discounts__intro">
+          {%- if section.settings.subheading != blank -%}
+            <p class="moobi-discounts__subheading">{{ section.settings.subheading }}</p>
+          {%- endif -%}
+          {%- if section.settings.heading != blank -%}
+            <h2 class="moobi-discounts__heading heading-{{ section.settings.heading_size }}">{{ section.settings.heading }}</h2>
+          {%- endif -%}
+          {%- if section.settings.text != blank -%}
+            <div class="moobi-discounts__text">{{ section.settings.text }}</div>
+          {%- endif -%}
+
+          <div class="moobi-discounts__controls" data-discount-controls hidden>
+            <div class="moobi-discounts__progress" aria-hidden="true"><span data-discount-progress></span></div>
+            <div class="moobi-discounts__buttons">
+              <button type="button" class="moobi-discounts__arrow" data-discount-prev aria-label="{{ 'general.pagination.previous' | t }}" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>
+              </button>
+              <button type="button" class="moobi-discounts__arrow moobi-discounts__arrow--next" data-discount-next aria-label="{{ 'general.pagination.next' | t }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+              <span class="moobi-discounts__counter" data-discount-counter aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="moobi-discounts__viewport">
+          <div class="moobi-discounts__track" data-discount-track>
+            {%- if request.design_mode -%}
+              <p class="moobi-discounts__placeholder" data-discount-placeholder>Theme editor preview: this collection's offers load from Typesense (shopify_discounts_vec) and replace this note. On the live store the section stays hidden when no discount applies.</p>
+            {%- endif -%}
+          </div>
+          <div class="moobi-discounts__dots" data-discount-dots hidden></div>
+        </div>
+      </div>
+
+      <template data-discount-template>
+        <article class="moobi-discount-card color-{{ section.settings.card_scheme_light }} dark-color-{{ section.settings.card_scheme_dark }}">
+          <div class="moobi-discount-card__top">
+            <span class="moobi-discount-card__kind" data-slot="kind"></span>
+            <span class="moobi-discount-card__ends" data-slot="ends"></span>
+          </div>
+          <p class="moobi-discount-card__value" data-slot="value"></p>
+          <p class="moobi-discount-card__value-sub" data-slot="value-sub"></p>
+          <h3 class="moobi-discount-card__title" data-slot="title"></h3>
+          <p class="moobi-discount-card__summary" data-slot="summary"></p>
+          <div class="moobi-discount-card__footer">
+            <button type="button" class="moobi-discount-card__code" data-slot="code-button" hidden>
+              <span data-slot="code"></span>
+              <span class="moobi-discount-card__copy" data-slot="copy-label"></span>
+            </button>
+            <span class="moobi-discount-card__auto" data-slot="auto" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg>
+              <span data-slot="auto-label"></span>
+            </span>
+            <a class="moobi-discount-card__shop" data-slot="shop" href="#" hidden>
+              <span data-slot="shop-label"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+        </article>
+      </template>
+    </moobi-product-discounts>
+  </div>
+  <script src="{{ 'script--productDiscounts.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Collection discounts",
+  "tag": "section",
+  "class": "maximize-section section-product-discounts section-collection-discounts",
+  "limit": 1,
+  "enabled_on": {
+    "templates": ["collection"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "The best running discounts for this collection, from Typesense (shopify_discounts_vec): discounts on the collection, buy X get Y offers on it and whole-order discounts, plus related offers found from the collection title. Hidden when none apply."
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "default": "Offers",
+      "label": "t:global.text.subheading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Deals in this collection",
+      "label": "t:global.text.heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:global.text.heading_size",
+      "options": [
+        { "value": "small", "label": "t:global.size.small" },
+        { "value": "medium", "label": "t:global.size.medium" },
+        { "value": "large", "label": "t:global.size.large" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "default": "<p>Automatic offers apply at checkout. Enter a code in the cart to use it.</p>",
+      "label": "t:global.text.text"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "label": "Maximum offers"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_vector",
+      "default": true,
+      "label": "Add related offers from the collection title (vector search)",
+      "info": "Needs the moobinavi service to turn the title into a vector. Related offers only fill slots left by offers that apply to this collection."
+    },
+    {
+      "type": "checkbox",
+      "id": "include_expired",
+      "default": false,
+      "label": "Show expired discounts (testing)",
+      "info": "Keep off on the live store."
+    },
+    {
+      "type": "header",
+      "content": "Labels"
+    },
+    {
+      "type": "paragraph",
+      "content": "Placeholders: {value} percentage, {amount} money, {buy} / {get} quantities, {count} item count, {date} end date."
+    },
+    { "type": "text", "id": "label_kind_automatic", "default": "Automatic", "label": "Type: automatic" },
+    { "type": "text", "id": "label_kind_code", "default": "Code", "label": "Type: code" },
+    { "type": "text", "id": "label_kind_bxgy", "default": "Buy X Get Y", "label": "Type: buy X get Y" },
+    { "type": "text", "id": "label_kind_shipping", "default": "Shipping", "label": "Type: shipping" },
+    { "type": "text", "id": "label_percent_off", "default": "{value}% OFF", "label": "Percentage off" },
+    { "type": "text", "id": "label_amount_off", "default": "{amount} OFF", "label": "Amount off" },
+    { "type": "text", "id": "label_buy_get", "default": "Buy {buy} Get {get}", "label": "Buy X get Y" },
+    { "type": "text", "id": "label_free", "default": "FREE", "label": "Free item" },
+    { "type": "text", "id": "label_free_shipping", "default": "Free shipping", "label": "Free shipping" },
+    { "type": "text", "id": "label_min_spend", "default": "Min. spend {amount}", "label": "Minimum spend" },
+    { "type": "text", "id": "label_min_quantity", "default": "Min. {count} items", "label": "Minimum quantity" },
+    { "type": "text", "id": "label_whole_order", "default": "Whole order", "label": "Whole order" },
+    { "type": "text", "id": "label_this_collection", "default": "In this collection", "label": "In this collection" },
+    { "type": "text", "id": "label_ends", "default": "Ends {date}", "label": "End date" },
+    { "type": "text", "id": "label_copy", "default": "Copy", "label": "Copy button" },
+    { "type": "text", "id": "label_copied", "default": "Copied", "label": "Copied message" },
+    { "type": "text", "id": "label_no_code", "default": "No code needed", "label": "Automatic discount note" },
+    { "type": "text", "id": "label_shop", "default": "Shop items", "label": "Shop link" },
+    { "type": "text", "id": "label_use_code", "default": "Use code", "label": "Apply-code link" },
+    {
+      "type": "header",
+      "content": "t:global.header.colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme_light",
+      "default": "scheme-1",
+      "label": "t:global.colors.color_scheme_light"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme_dark",
+      "default": "scheme-2",
+      "label": "t:global.colors.color_scheme_dark"
+    },
+    {
+      "type": "color_scheme",
+      "id": "card_scheme_light",
+      "default": "scheme-1",
+      "label": "Card color scheme"
+    },
+    {
+      "type": "color_scheme",
+      "id": "card_scheme_dark",
+      "default": "scheme-2",
+      "label": "Card color scheme (dark mode)"
+    },
+    {
+      "type": "header",
+      "content": "t:global.header.section_layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:global.section.section_width.label",
+      "options": [
+        { "label": "t:global.section.section_width.option_1", "value": "page-width" },
+        { "label": "t:global.section.section_width.option_2", "value": "full-width" },
+        { "label": "t:global.section.section_width.option_3", "value": "full-width-padded" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:global.section.top_padding",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:global.section.bottom_padding",
+      "default": 56
+    },
+    {
+      "type": "checkbox",
+      "id": "show_section_divider",
+      "label": "t:global.section.show_section_divider",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection discounts",
+      "category": "t:global.category.promotions"
+    }
+  ]
+}
+{% endschema %}

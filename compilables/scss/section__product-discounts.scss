@@ -1,0 +1,443 @@
+/* =============================================================================
+ * section__product-discounts.scss  →  assets/section__product-discounts.css
+ * [CUSTOM] sections/product-discounts.liquid + <moobi-product-discounts>
+ * (compilables/ts/script--productDiscounts.ts). Design B3: intro column + side-scrolling cards,
+ * A colours (scheme-1: white, line-and-border cards, button-colour pill and value).
+ *
+ * Colours come from the colour scheme classes (color-<scheme>): "r g b / a" triplets, used as
+ * rgb(var(--x)) or rgb(var(--x-no-alpha) / a). Section padding is set per section in Liquid.
+ *
+ * Compile: npm run build:scss
+ * ========================================================================== */
+
+$c-text: rgb(var(--color-text));
+$c-heading: rgb(var(--color-heading));
+$c-bg: rgb(var(--color-background));
+$c-border: rgb(var(--color-line-and-border));
+$c-link: rgb(var(--color-link));
+$c-link-hover: rgb(var(--color-button-link-label-hover));
+$c-button: rgb(var(--color-button));
+$c-button-text: rgb(var(--color-button-text));
+$radius: var(--rounded-corners-large, 12px);
+$radius-small: var(--rounded-corners-small, 6px);
+$font-heading: var(--heading-font-family);
+$transition: 0.2s ease;
+$md: 768px;
+
+@function text-alpha($alpha) {
+  @return rgb(var(--color-text-no-alpha) / #{$alpha});
+}
+
+@function button-alpha($alpha) {
+  @return rgb(var(--color-button-no-alpha) / #{$alpha});
+}
+
+moobi-product-discounts {
+  display: block;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.moobi-discounts {
+  &__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+
+    @media (min-width: $md) {
+      grid-template-columns: 300px minmax(0, 1fr);
+      column-gap: 40px;
+      align-items: stretch;
+    }
+  }
+
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+
+    @media (min-width: $md) {
+      gap: 14px;
+      padding-top: 8px;
+    }
+  }
+
+  &__subheading {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $c-link;
+  }
+
+  &__heading {
+    margin: 0;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: $c-text;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__controls {
+    display: none;
+
+    @media (min-width: $md) {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: auto;
+      padding-top: 12px;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__progress {
+    height: 3px;
+    border-radius: 2px;
+    background: text-alpha(0.12);
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: 2px;
+      background: $c-button;
+      transition: width 0.3s ease;
+    }
+  }
+
+  &__buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid $c-border;
+    background: $c-bg;
+    color: $c-heading;
+    cursor: pointer;
+    transition: opacity $transition, background-color $transition, border-color $transition;
+
+    &:hover:not(:disabled) {
+      border-color: $c-heading;
+    }
+
+    &--next {
+      border-color: transparent;
+      background: $c-button;
+      color: $c-button-text;
+
+      &:hover:not(:disabled) {
+        border-color: transparent;
+        background: rgb(var(--color-button-hover));
+      }
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  &__counter {
+    font-size: 0.875rem;
+    color: $c-text;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__viewport {
+    min-width: 0;
+  }
+
+  &__track {
+    display: flex;
+    gap: 14px;
+    margin: -8px 0;
+    padding: 8px 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: $md) {
+      gap: 20px;
+    }
+
+    > * {
+      scroll-snap-align: start;
+    }
+  }
+
+  &__dots {
+    display: flex;
+    justify-content: center;
+
+    @media (min-width: $md) {
+      display: none;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    &::before {
+      content: '';
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 4px;
+      background: text-alpha(0.25);
+      transition: width $transition, background-color $transition;
+    }
+
+    &[aria-current='true']::before {
+      width: 22px;
+      background: $c-button;
+    }
+  }
+
+  &__placeholder {
+    margin: 0;
+    font-size: 0.875rem;
+    opacity: 0.7;
+  }
+}
+
+.moobi-discount-card {
+  flex: 0 0 min(300px, 85%);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid $c-border;
+  border-radius: $radius;
+  background: $c-bg;
+  color: $c-text;
+
+  @media (min-width: $md) {
+    flex-basis: 380px;
+    gap: 10px;
+    padding: 24px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__kind {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: $c-button;
+    color: $c-button-text;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  &__ends {
+    font-size: 0.75rem;
+    color: text-alpha(0.75);
+    text-align: end;
+  }
+
+  &__value {
+    margin: 4px 0 0;
+    font-family: $font-heading;
+    font-weight: 700;
+    font-size: 1.875rem;
+    line-height: 1.05;
+    color: $c-button;
+    overflow-wrap: anywhere;
+
+    @media (min-width: $md) {
+      margin-top: 6px;
+      font-size: 2.125rem;
+    }
+  }
+
+  &__value-sub {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: $c-heading;
+
+    @media (min-width: $md) {
+      font-size: 0.875rem;
+    }
+  }
+
+  &__title {
+    margin: 4px 0 0;
+    font-family: $font-heading;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.3;
+    color: $c-heading;
+    overflow-wrap: anywhere;
+
+    @media (min-width: $md) {
+      font-size: 1.0625rem;
+    }
+  }
+
+  &__summary {
+    margin: 0;
+    font-size: 0.84375rem;
+    line-height: 1.5;
+
+    @media (min-width: $md) {
+      font-size: 0.875rem;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid $c-border;
+
+    @media (min-width: $md) {
+      padding-top: 14px;
+    }
+  }
+
+  &__code {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1.5px dashed $c-button;
+    border-radius: $radius-small;
+    background: button-alpha(0.06);
+    color: $c-button;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background-color $transition;
+
+    &:hover {
+      background: button-alpha(0.12);
+    }
+  }
+
+  &__copy {
+    font-family: var(--body-font-family, inherit);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  &__auto {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: $radius-small;
+    background: text-alpha(0.05);
+    color: $c-heading;
+    font-size: 0.8125rem;
+    font-weight: 600;
+
+    svg {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      color: $c-button;
+    }
+  }
+
+  &__shop {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-inline-start: auto;
+    color: $c-link;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color $transition;
+
+    svg {
+      width: 15px;
+      height: 15px;
+      transition: transform $transition;
+    }
+
+    &:hover {
+      color: $c-link-hover;
+
+      svg {
+        transform: translateX(3px);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moobi-discounts__progress span,
+  .moobi-discount-card__shop svg {
+    transition: none;
+  }
+}
